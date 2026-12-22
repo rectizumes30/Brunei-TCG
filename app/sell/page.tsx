@@ -1,0 +1,309 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import imageCompression from 'browser-image-compression';
+import { supabase } from '@/lib/supabase';
+import {
+  CARD_BRANDS,
+  CARD_RARITIES,
+  CARD_CONDITIONS,
+  CLUB_LEAGUES,
+  INTERNATIONAL_CONFEDS,
+} from '@/data/footballData';
+
+export default function SellPage() {
+  const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [playerName, setPlayerName] = useState('');
+  const [brand, setBrand] = useState<string>(CARD_BRANDS[0]);
+  const [setName, setSetName] = useState('');
+  const [category, setCategory] = useState<'Club' | 'International'>('Club');
+  const [leagueOrConfed, setLeagueOrConfed] = useState<string>(Object.keys(CLUB_LEAGUES)[0]);
+  const [teamName, setTeamName] = useState<string>(CLUB_LEAGUES['Premier League'][0]);
+  const [rarity, setRarity] = useState<string>(CARD_RARITIES[0]);
+  const [condition, setCondition] = useState<string>(CARD_CONDITIONS[0]);
+  const [priceBnd, setPriceBnd] = useState('');
+  const [frontFile, setFrontFile] = useState<File | null>(null);
+  const [backFile, setBackFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) {
+        router.push('/login');
+      } else {
+        setUserId(data.user.id);
+      }
+    });
+  }, [router]);
+
+  const handleCategoryChange = (newCat: 'Club' | 'International') => {
+    setCategory(newCat);
+    if (newCat === 'Club') {
+      const firstLeague = Object.keys(CLUB_LEAGUES)[0];
+      setLeagueOrConfed(firstLeague);
+      setTeamName(CLUB_LEAGUES[firstLeague][0]);
+    } else {
+      const firstConfed = Object.keys(INTERNATIONAL_CONFEDS)[0];
+      setLeagueOrConfed(firstConfed);
+      setTeamName(INTERNATIONAL_CONFEDS[firstConfed][0]);
+    }
+  };
+
+  const handleLeagueChange = (newLeague: string) => {
+    setLeagueOrConfed(newLeague);
+    const teams = category === 'Club' ? CLUB_LEAGUES[newLeague] : INTERNATIONAL_CONFEDS[newLeague];
+    setTeamName(teams?.[0] || '');
+  };
+
+  const uploadCompressedImage = async (file: File, folder: string) => {
+    const compressed = await imageCompression(file, {
+      maxSizeMB: 0.6,
+      maxWidthOrHeight: 1200,
+      useWebWorker: true,
+    });
+    const fileExt = file.name.split('.').pop() || 'jpg';
+    const filePath = `${userId}/${Date.now()}-${folder}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('card-images')
+      .upload(filePath, compressed);
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage.from('card-images').getPublicUrl(filePath);
+    return data.publicUrl;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId || !frontFile) return;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const frontImgUrl = await uploadCompressedImage(frontFile, 'front');
+      const backImgUrl = backFile ? await uploadCompressedImage(backFile, 'back') : null;
+
+      const { error: insertError } = await supabase.from('cards').insert({
+        seller_id: userId,
+        title: title.trim(),
+        player_name: playerName.trim(),
+        brand,
+        set_name: setName.trim() || null,
+        category,
+        league_or_confed: leagueOrConfed,
+        team_name: teamName,
+        rarity,
+        condition,
+        price_bnd: parseFloat(priceBnd),
+        front_img_url: frontImgUrl,
+        back_img_url: backImgUrl,
+        status: 'Available',
+      });
+
+      if (insertError) throw insertError;
+
+      router.push('/');
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to list card');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const currentGroups = category === 'Club' ? CLUB_LEAGUES : INTERNATIONAL_CONFEDS;
+  const currentTeams = currentGroups[leagueOrConfed] || [];
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-white p-4 md:p-8">
+      <div className="max-w-xl mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
+        <Link href="/" className="text-sm text-emerald-400 hover:underline">
+          ← Back to Marketplace
+        </Link>
+        <h1 className="text-2xl font-bold mt-2">List a Football Card</h1>
+        <p className="text-zinc-400 text-sm">Fill in your card details for Brunei collectors.</p>
+
+        {error && (
+          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/40 rounded-lg text-red-400 text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Card Title *</span>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Lamine Yamal 100 Club"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Player Name *</span>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Lamine Yamal"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Brand *</span>
+              <select
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {CARD_BRANDS.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Set / Season</span>
+              <input
+                type="text"
+                placeholder="e.g. Match Attax 26/27"
+                value={setName}
+                onChange={(e) => setSetName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            {(['Club', 'International'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                  category === cat
+                    ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                    : 'bg-zinc-950 text-zinc-300 border-zinc-800'
+                }`}
+              >
+                {cat} Team
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">
+                {category === 'Club' ? 'League *' : 'Confederation *'}
+              </span>
+              <select
+                value={leagueOrConfed}
+                onChange={(e) => handleLeagueChange(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {Object.keys(currentGroups).map((group) => (
+                  <option key={group} value={group}>{group}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Team *</span>
+              <select
+                value={teamName}
+                onChange={(e) => setTeamName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {currentTeams.map((team) => (
+                  <option key={team} value={team}>{team}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Rarity *</span>
+              <select
+                value={rarity}
+                onChange={(e) => setRarity(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {CARD_RARITIES.map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Condition *</span>
+              <select
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {CARD_CONDITIONS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Price (BND $) *</span>
+              <input
+                type="number"
+                step="0.50"
+                min="0"
+                required
+                placeholder="15.00"
+                value={priceBnd}
+                onChange={(e) => setPriceBnd(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Front Photo *</span>
+              <input
+                type="file"
+                accept="image/*"
+                required
+                onChange={(e) => setFrontFile(e.target.files?.[0] || null)}
+                className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white"
+              />
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Back Photo (Optional)</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setBackFile(e.target.files?.[0] || null)}
+                className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold py-3 rounded-xl transition disabled:opacity-50 mt-4"
+          >
+            {loading ? 'Compressing & Uploading...' : 'Publish Card Listing'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
