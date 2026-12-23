@@ -27,6 +27,7 @@ export function SellerStrip({
   const sellerMap = cards.reduce<Record<string, SellerSummary>>((acc, card) => {
     const id = card.seller_id;
     const name = card.profiles?.username || 'Seller';
+    if (!acc[id]) {
       acc[id] = {
         id,
         name,
