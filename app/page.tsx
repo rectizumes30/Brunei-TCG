@@ -202,15 +202,15 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white pb-20">
       <header className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
             <h1 className="text-lg sm:text-xl font-bold text-emerald-400">
               Brunei Football TCG
             </h1>
-            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 mt-1 w-fit"><span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">Market</span><Link href={userId ? "/dashboard" : "/login"} className="px-2.5 py-0.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white">My Shop</Link></nav>
+            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 mt-1.5 w-fit whitespace-nowrap"><span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">Market</span><Link href={userId ? "/dashboard" : "/login"} className="px-2.5 py-0.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white">My Shop</Link></nav>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setShowBundleDrawer(true)}
@@ -503,7 +503,7 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="px-3.5 pb-3 pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs"><span className="text-zinc-300 font-medium truncate">{card.profiles?.username || 'Seller'}</span><span className={`font-semibold shrink-0 ${card.status === 'Available' ? 'text-emerald-400' : card.status === 'Reserved' ? 'text-amber-400' : 'text-red-400'}`}>{card.status}</span></div></div>
+                  <div className="px-3.5 pb-3 pt-2 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs"><span className="text-zinc-300 font-medium truncate">{card.profiles?.username || 'Seller'}</span><span className={`font-semibold shrink-0 ${card.status === 'Available' ? 'text-emerald-400' : card.status === 'Reserved' ? 'text-amber-400' : 'text-red-400'}`}>{card.status}</span></div></div>
               );
             })}
           </div></>
