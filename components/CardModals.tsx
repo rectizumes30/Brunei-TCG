@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X, MessageCircle, FlipHorizontal, MapPin, ShoppingBag, Check } from 'lucide-react';
+import { X, MessageCircle, FlipHorizontal, MapPin, ShoppingBag, Check, Share2 } from 'lucide-react';
 import { CARD_RARITIES, CARD_CONDITIONS } from '@/data/footballData';
 
 export interface CardItem {
@@ -45,6 +45,24 @@ export function DetailModal({
   onToggleBundle: (card: CardItem) => void;
 }) {
   const [showBack, setShowBack] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const shareUrl = window.location.origin + '/?card=' + card.id;
+    const caption = card.title + ' (' + card.brand + ' • ' + card.team_name + ')
+Price: BND $' + Number(card.price_bnd).toFixed(2) + '
+Seller: ' + (card.profiles?.username || '') + '
+View & Buy: ' + shareUrl;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: card.title + ' — Brunei Football TCG', text: caption, url: shareUrl });
+        return;
+      } catch {}
+    }
+    await navigator.clipboard.writeText(caption);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
   const activeImage = showBack && card.back_img_url ? card.back_img_url : card.front_img_url;
 
   return (
@@ -54,9 +72,13 @@ export function DetailModal({
           <span className="text-xs font-semibold text-emerald-400">
             {card.brand} • {card.team_name}
           </span>
-          <button onClick={onClose} className="p-1 text-zinc-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={handleShare} className="flex items-center gap-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium px-2.5 py-1 rounded-lg text-zinc-200 transition">
+            </button>
+            <button onClick={onClose} className="p-1 text-zinc-400 hover:text-white">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="overflow-y-auto p-4 space-y-4">
