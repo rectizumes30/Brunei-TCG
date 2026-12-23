@@ -18,7 +18,7 @@ export default function SellPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [playerName, setPlayerName] = useState('');
-  const [brand, setBrand] = useState<string>(CARD_BRANDS[0]);
+  const [brand, setBrand] = useState<string>(CARD_BRANDS[0]); const [customBrand, setCustomBrand] = useState('');
   const [setName, setSetName] = useState('');
   const [category, setCategory] = useState<'Club' | 'International'>('Club');
   const [leagueOrConfed, setLeagueOrConfed] = useState<string>(Object.keys(CLUB_LEAGUES)[0]);
@@ -94,7 +94,7 @@ export default function SellPage() {
         seller_id: userId,
         title: title.trim(),
         player_name: playerName.trim(),
-        brand,
+        brand: brand === 'Other' && customBrand.trim() ? customBrand.trim() : brand,
         set_name: setName.trim() || null,
         category,
         league_or_confed: leagueOrConfed,
@@ -173,7 +173,7 @@ export default function SellPage() {
                 {CARD_BRANDS.map((b) => (
                   <option key={b} value={b}>{b}</option>
                 ))}
-              </select>
+              </select>{brand === 'Other' && (<input type="text" placeholder="Custom brand (optional — defaults to Other)" value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} className="w-full mt-2 bg-zinc-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs" />)}
             </div>
             <div>
               <span className="block text-sm text-zinc-300 mb-1">Set / Season</span>

@@ -1,4 +1,4 @@
-export const CARD_BRANDS = ['Topps', 'Panini', 'Futera', 'Leaf', 'Upper Deck', 'Other'] as const;
+export const CARD_BRANDS = ['Topps', 'Panini', 'Futera', 'Leaf', 'Upper Deck', 'Kayou', 'Adrenalyn XL', 'Other'] as const;
 
 export const CARD_RARITIES = [
   'Base',
