@@ -213,6 +213,12 @@ export default function HomePage() {
                   <PlusCircle className="w-4 h-4" />
                   Sell
                 </Link>
+                <Link
+                  href="/sell/bulk"
+                  className="flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-400 font-semibold text-xs sm:text-sm px-2.5 py-2 rounded-lg transition"
+                >
+                  Bulk
+                </Link>
                 <button
                   type="button"
                   onClick={() => setShowSellerSettings(true)}

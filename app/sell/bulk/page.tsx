@@ -1,0 +1,372 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, Upload, Trash2, Layers } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import {
+  CARD_BRANDS,
+  CARD_RARITIES,
+  CARD_CONDITIONS,
+  CLUB_LEAGUES,
+  INTERNATIONAL_CONFEDS,
+} from '@/data/footballData';
+
+interface BulkRow {
+  id: string;
+  file: File;
+  preview: string;
+  title: string;
+  playerName: string;
+  teamName: string;
+  rarity: string;
+  priceBnd: string;
+}
+
+export default function BulkSellPage() {
+  const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
+
+  // Shared Box / Rip Defaults
+  const [brand, setBrand] = useState<string>(CARD_BRANDS[0]);
+  const [setName, setSetName] = useState('');
+  const [category, setCategory] = useState<'Club' | 'International'>('Club');
+  const [leagueOrConfed, setLeagueOrConfed] = useState<string>(Object.keys(CLUB_LEAGUES)[0]);
+  const [defaultTeam, setDefaultTeam] = useState<string>(CLUB_LEAGUES['Premier League'][0]);
+  const [defaultCondition, setDefaultCondition] = useState<string>(CARD_CONDITIONS[0]);
+  const [defaultRarity, setDefaultRarity] = useState<string>(CARD_RARITIES[0]);
+
+  const [rows, setRows] = useState<BulkRow[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) {
+        router.push('/login');
+      } else {
+        setUserId(data.user.id);
+      }
+    });
+  }, [router]);
+
+  const leagueOptions =
+    category === 'Club' ? Object.keys(CLUB_LEAGUES) : Object.keys(INTERNATIONAL_CONFEDS);
+
+  const teamOptions =
+    category === 'Club'
+      ? CLUB_LEAGUES[leagueOrConfed] || []
+      : INTERNATIONAL_CONFEDS[leagueOrConfed] || [];
+
+  const handleCategoryChange = (newCat: 'Club' | 'International') => {
+    setCategory(newCat);
+    const firstLeague =
+      newCat === 'Club' ? Object.keys(CLUB_LEAGUES)[0] : Object.keys(INTERNATIONAL_CONFEDS)[0];
+    setLeagueOrConfed(firstLeague);
+    const firstTeam =
+      newCat === 'Club' ? CLUB_LEAGUES[firstLeague][0] : INTERNATIONAL_CONFEDS[firstLeague][0];
+    setDefaultTeam(firstTeam);
+  };
+
+  const handleLeagueChange = (newLeague: string) => {
+    setLeagueOrConfed(newLeague);
+    const teams =
+      category === 'Club' ? CLUB_LEAGUES[newLeague] : INTERNATIONAL_CONFEDS[newLeague];
+    setDefaultTeam(teams?.[0] || '');
+  };
+
+  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const newRows: BulkRow[] = files.slice(0, 20).map((file, idx) => ({
+      id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      file,
+      preview: URL.createObjectURL(file),
+      title: '',
+      playerName: '',
+      teamName: defaultTeam,
+      rarity: defaultRarity,
+      priceBnd: '',
+    }));
+
+    setRows((prev) => [...prev, ...newRows]);
+    e.target.value = '';
+  };
+
+  const updateRow = (id: string, field: keyof BulkRow, value: string) => {
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
+  };
+
+  const removeRow = (id: string) => {
+    setRows((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  const handlePublishAll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId || rows.length === 0) return;
+
+    setUploading(true);
+    setError('');
+
+    try {
+      const recordsToInsert = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        setProgress(`Uploading card ${i + 1} of ${rows.length}...`);
+
+        const ext = row.file.name.split('.').pop() || 'jpg';
+        const path = `${userId}/${Date.now()}-bulk-${i}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from('card-images')
+          .upload(path, row.file);
+
+        if (uploadErr) throw uploadErr;
+
+        const { data: urlData } = supabase.storage.from('card-images').getPublicUrl(path);
+        const cleanTitle = row.title.trim();
+
+        recordsToInsert.push({
+          seller_id: userId,
+          title: cleanTitle,
+          player_name: row.playerName.trim() || cleanTitle,
+          brand,
+          set_name: setName.trim() || null,
+          category,
+          league_or_confed: leagueOrConfed,
+          team_name: row.teamName || defaultTeam,
+          rarity: row.rarity,
+          condition: defaultCondition,
+          price_bnd: parseFloat(row.priceBnd),
+          front_img_url: urlData.publicUrl,
+          back_img_url: null,
+          status: 'Available',
+        });
+      }
+
+      setProgress('Saving all cards to marketplace...');
+      const { error: insertErr } = await supabase.from('cards').insert(recordsToInsert);
+      if (insertErr) throw insertErr;
+
+      router.push('/');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to bulk upload cards.');
+      setUploading(false);
+      setProgress('');
+    }
+  };
+  return (
+    <div className="min-h-screen bg-zinc-950 text-white p-4 pb-20">
+      <div className="max-w-3xl mx-auto space-y-5">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-sm">
+            <ArrowLeft className="w-4 h-4" /> Back to Marketplace
+          </Link>
+          <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
+            <Layers className="w-3.5 h-3.5" /> Up to 20 cards per batch
+          </span>
+        </div>
+
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h1 className="text-xl font-bold text-emerald-400">Bulk Card Uploader</h1>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Set your shared box defaults once, then select multiple card photos from your camera roll.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">Brand</span>
+              <select
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              >
+                {CARD_BRANDS.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">Set Name (Optional)</span>
+              <input
+                type="text"
+                placeholder="e.g. Topps Chrome 24/25"
+                value={setName}
+                onChange={(e) => setSetName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">Default Condition</span>
+              <select
+                value={defaultCondition}
+                onChange={(e) => setDefaultCondition(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              >
+                {CARD_CONDITIONS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">Category</span>
+              <select
+                value={category}
+                onChange={(e) => handleCategoryChange(e.target.value as 'Club' | 'International')}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              >
+                <option value="Club">Club Team</option>
+                <option value="International">International</option>
+              </select>
+            </div>
+
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">League / Confed</span>
+              <select
+                value={leagueOrConfed}
+                onChange={(e) => handleLeagueChange(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              >
+                {leagueOptions.map((l) => (
+                  <option key={l} value={l}>{l}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <span className="block text-xs text-zinc-400 mb-1">Default Team</span>
+              <select
+                value={defaultTeam}
+                onChange={(e) => setDefaultTeam(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              >
+                {teamOptions.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <label className="flex flex-col items-center justify-center border-2 border-dashed border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500 rounded-xl p-5 cursor-pointer transition">
+            <Upload className="w-6 h-6 text-emerald-400 mb-1.5" />
+            <span className="text-sm font-semibold text-emerald-400">
+              Select Multiple Card Photos (Fronts)
+            </span>
+            <span className="text-xs text-zinc-400 mt-0.5">
+              Tap to pick 2–20 photos at once from your iPad library
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFilesSelected}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        {error && (
+          <div className="bg-red-950/50 border border-red-800 text-red-300 text-sm p-3 rounded-xl">
+            {error}
+          </div>
+        )}
+
+        {rows.length > 0 && (
+          <form onSubmit={handlePublishAll} className="space-y-3">
+            {rows.map((row, index) => (
+              <div
+                key={row.id}
+                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex gap-3 items-start"
+              >
+                <img
+                  src={row.preview}
+                  alt={`Card ${index + 1}`}
+                  className="w-20 h-28 object-cover rounded-lg bg-zinc-950 shrink-0 border border-zinc-800"
+                />
+
+                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="sm:col-span-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-400">Card #{index + 1}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeRow(row.id)}
+                      className="text-zinc-500 hover:text-red-400 p-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder="Card Title (e.g. Lamine Yamal RC) *"
+                    value={row.title}
+                    onChange={(e) => updateRow(row.id, 'title', e.target.value)}
+                    className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+                  />
+
+                  <input
+                    type="text"
+                    placeholder="Player Name (optional if in title)"
+                    value={row.playerName}
+                    onChange={(e) => updateRow(row.id, 'playerName', e.target.value)}
+                    className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+                  />
+
+                  <select
+                    value={row.teamName}
+                    onChange={(e) => updateRow(row.id, 'teamName', e.target.value)}
+                    className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+                  >
+                    {teamOptions.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={row.rarity}
+                      onChange={(e) => updateRow(row.id, 'rarity', e.target.value)}
+                      className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs"
+                    >
+                      {CARD_RARITIES.map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+
+                    <input
+                      type="number"
+                      step="0.50"
+                      min="0"
+                      required
+                      placeholder="BND $ *"
+                      value={row.priceBnd}
+                      onChange={(e) => updateRow(row.id, 'priceBnd', e.target.value)}
+                      className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <button
+              type="submit"
+              disabled={uploading}
+              className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3.5 rounded-xl text-sm transition disabled:opacity-50"
+            >
+              {uploading ? progress : `Publish All ${rows.length} Cards`}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
