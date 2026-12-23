@@ -435,7 +435,7 @@ export default function HomePage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <><div className="flex items-center justify-between mb-3"><span className="text-xs font-medium text-zinc-400">{filteredCards.length} listing{filteredCards.length === 1 ? "" : "s"}</span><div className="inline-flex items-center bg-zinc-900 border border-zinc-800 p-1 rounded-xl"><button type="button" onClick={() => setViewMode('comfortable')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'comfortable' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><LayoutGrid className="w-3.5 h-3.5 text-emerald-400" /> Comfortable</button><button type="button" onClick={() => setViewMode('compact')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'compact' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><Grid3X3 className="w-3.5 h-3.5 text-emerald-400" /> Compact</button></div></div><div className={viewMode === 'compact' ? "grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"}>
             {filteredCards.map((card) => {
               const isOwner = userId === card.seller_id;
               const isFav = favorites.includes(card.id);
@@ -593,7 +593,7 @@ export default function HomePage() {
                 </div>
               );
             })}
-          </div>
+          </div></>
         )}
         {filteredCards.length > visibleCount && (
           <div className="flex justify-center pt-4">
