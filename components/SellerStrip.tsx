@@ -92,7 +92,7 @@ export function SellerStrip({
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 mt-1">
-                <p className="text-[11px] text-zinc-400 truncate">{seller.handover}</p>
+                
                 <button
                   type="button"
                   onClick={(e) => {
