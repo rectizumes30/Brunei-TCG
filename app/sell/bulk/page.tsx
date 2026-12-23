@@ -174,7 +174,7 @@ export default function BulkSellPage() {
           <div>
             <h1 className="text-xl font-bold text-emerald-400">Bulk Card Uploader (Max 20)</h1>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Set your shared box defaults once, then select multiple card photos from your camera roll.
+              Pick 1 to 20 card photos at once below, then customize each card individually (player, set, brand, team, rarity & price). The fields below are optional starter defaults.
             </p>
           </div>
 
