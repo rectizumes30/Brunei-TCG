@@ -15,7 +15,7 @@ import {
   Heart,
   ShoppingBag,
   Settings,
-  MapPin,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import {
@@ -45,7 +45,7 @@ export default function HomePage() {
   const [selectedSeller, setSelectedSeller] = useState<{ id: string; name: string } | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
 
-  const [hideSold, setHideSold] = useState(false);
+  const [showFilters, setShowFilters] = useState(false); const [hideSold, setHideSold] = useState(false);
   const [onlyMyListings, setOnlyMyListings] = useState(false);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
 
@@ -78,7 +78,7 @@ export default function HomePage() {
     if (!error && data) {
       const loaded = data as unknown as CardItem[];
       setCards(loaded);
-      const sharedId = new URLSearchParams(window.location.search).get('card');
+      const shopParam = new URLSearchParams(window.location.search).get('shop'); if (shopParam) { const sm = loaded.find((c) => (c.profiles?.username || '').toLowerCase() === shopParam.toLowerCase()); if (sm) setSelectedSeller({ id: sm.seller_id, name: sm.profiles.username }); } const sharedId = new URLSearchParams(window.location.search).get('card');
       if (sharedId) {
         const match = loaded.find((c) => c.id === sharedId);
         if (match) setViewingCard(match);
@@ -203,9 +203,7 @@ export default function HomePage() {
             <h1 className="text-lg sm:text-xl font-bold text-emerald-400">
               Brunei Football TCG
             </h1>
-            <p className="text-xs text-zinc-400 hidden sm:block">
-              Buy & Sell Football Cards in Brunei Darussalam
-            </p>
+            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 mt-1 w-fit"><span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">Market</span><Link href={userId ? "/dashboard" : "/login"} className="px-2.5 py-0.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white">My Shop</Link></nav>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -269,7 +267,7 @@ export default function HomePage() {
       </header>
 
       <main className="max-w-6xl mx-auto p-4 space-y-5">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3"><div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5"><p className="text-xl sm:text-2xl font-bold text-white">{cards.filter((c) => c.status !== "Sold").length}</p><p className="text-xs text-zinc-400">Active listings</p></div><div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5"><p className="text-xl sm:text-2xl font-bold text-emerald-400">{cards.filter((c) => c.status === "Sold").length}</p><p className="text-xs text-zinc-400">Sold</p></div></div><div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 space-y-3">
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
@@ -293,7 +291,7 @@ export default function HomePage() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+          <div className="flex items-center justify-between"><button type="button" onClick={() => setShowFilters(!showFilters)} className="flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs font-semibold text-zinc-200"><SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />{showFilters ? "Hide Filters" : "Filters"}</button><span className="text-xs text-zinc-500">Showing {filteredCards.length} cards</span></div>{showFilters && (<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 pt-1">
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
@@ -359,7 +357,7 @@ export default function HomePage() {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          )}<div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => setHideSold(!hideSold)}
