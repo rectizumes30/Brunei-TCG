@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { BRUNEI_BANKS, BRUNEI_MEETUP_AREAS } from '@/data/footballData';
 
@@ -17,8 +17,8 @@ export function SellerSettingsModal({
   const [username, setUsername] = useState('');
   const [whatsapp, setWhatsapp] = useState('673');
   const [bank, setBank] = useState<string>(BRUNEI_BANKS[0]);
-  const [meetupArea, setMeetupArea] = useState<string>(BRUNEI_MEETUP_AREAS[0]);
-  const [customLocation, setCustomLocation] = useState('');
+  const [selectedMethods, setSelectedMethods] = useState<string[]>(['Cube Drop-off']);
+  const [extraNotes, setExtraNotes] = useState('');
   const [instagram, setInstagram] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -36,25 +36,35 @@ export function SellerSettingsModal({
           setBank(data.preferred_bank || BRUNEI_BANKS[0]);
           setInstagram(data.instagram || '');
 
-          const savedArea: string = data.meetup_area || BRUNEI_MEETUP_AREAS[0];
-          const [baseArea, ...rest] = savedArea.split(' — ');
-          if ((BRUNEI_MEETUP_AREAS as readonly string[]).includes(baseArea)) {
-            setMeetupArea(baseArea);
-            setCustomLocation(rest.join(' — '));
-          } else {
-            setMeetupArea(BRUNEI_MEETUP_AREAS[0]);
-            setCustomLocation(savedArea);
-          }
+          const savedArea: string = data.meetup_area || 'Cube Drop-off';
+          const [methodsPart, ...rest] = savedArea.split(' — ');
+          setExtraNotes(rest.join(' — '));
+
+          const matched = (BRUNEI_MEETUP_AREAS as readonly string[]).filter((m) =>
+            methodsPart.includes(m)
+          );
+          setSelectedMethods(matched.length > 0 ? matched : ['Cube Drop-off']);
         }
         setLoading(false);
       });
   }, [userId]);
 
+  const toggleMethod = (method: string) => {
+    setSelectedMethods((prev) =>
+      prev.includes(method)
+        ? prev.length > 1
+          ? prev.filter((m) => m !== method)
+          : prev
+        : [...prev, method]
+    );
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const trimmedCustom = customLocation.trim();
-    const finalArea = trimmedCustom ? `${meetupArea} — ${trimmedCustom}` : meetupArea;
+    const methodsText = selectedMethods.join(' + ');
+    const trimmedNotes = extraNotes.trim();
+    const finalArea = trimmedNotes ? `${methodsText} — ${trimmedNotes}` : methodsText;
 
     await supabase
       .from('profiles')
@@ -73,7 +83,7 @@ export function SellerSettingsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold">Seller Shop Settings</h3>
           <button onClick={onClose} className="p-1 text-zinc-400 hover:text-white">
@@ -121,27 +131,40 @@ export function SellerSettingsModal({
             </div>
 
             <div>
-              <span className="block text-xs text-zinc-400 mb-1">Preferred Meetup / Drop-off Option</span>
-              <select
-                value={meetupArea}
-                onChange={(e) => setMeetupArea(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
-              >
-                {BRUNEI_MEETUP_AREAS.map((area) => (
-                  <option key={area} value={area}>{area}</option>
-                ))}
-              </select>
+              <span className="block text-xs text-zinc-400 mb-1.5">
+                Handover Methods (Tap to select 1 or more)
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {BRUNEI_MEETUP_AREAS.map((method) => {
+                  const active = selectedMethods.includes(method);
+                  return (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => toggleMethod(method)}
+                      className={`flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium border transition ${
+                        active
+                          ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400'
+                          : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                      <span>{method}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>
               <span className="block text-xs text-zinc-400 mb-1">
-                Exact Drop-off / Meetup Spot (Optional)
+                Extra Notes (Where to meet, Cube Box #, Delivery fee, etc.)
               </span>
               <input
                 type="text"
-                placeholder="e.g. Cube Box #14 Kiulap / The Mall Gadong"
-                value={customLocation}
-                onChange={(e) => setCustomLocation(e.target.value)}
+                placeholder="e.g. Cube Box #14 Kiulap / Meetup Gadong / Delivery $3"
+                value={extraNotes}
+                onChange={(e) => setExtraNotes(e.target.value)}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
               />
             </div>

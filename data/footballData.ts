@@ -21,10 +21,10 @@ export const BRUNEI_BANKS = [
 
 export const BRUNEI_MEETUP_AREAS = [
   'Cube Drop-off',
-  'Meetup (Gadong / Kiulap)',
-  'Meetup (Bandar / Berakas)',
-  'Runner / Delivery',
+  'Meetup',
+  'Delivery',
 ] as const;
+
 
 
 export const CLUB_LEAGUES: Record<string, string[]> = {
