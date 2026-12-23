@@ -20,6 +20,7 @@ export const BRUNEI_BANKS = [
 ] as const;
 
 export const BRUNEI_MEETUP_AREAS = [
+  'Cube Drop-off',
   'Gadong / Kiulap',
   'Bandar / Berakas',
   'Sengkurong / Jerudong',
