@@ -19,6 +19,14 @@ export const BRUNEI_BANKS = [
   'Cash / Drop-off Only',
 ] as const;
 
+export const BRUNEI_MEETUP_AREAS = [
+  'Gadong / Kiulap',
+  'Bandar / Berakas',
+  'Sengkurong / Jerudong',
+  'Tutong',
+  'Kuala Belait / Seria',
+  'Runner / Delivery Only',
+] as const;
 
 export const CLUB_LEAGUES: Record<string, string[]> = {
   'Premier League': [

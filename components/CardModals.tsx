@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X, MessageCircle, FlipHorizontal } from 'lucide-react';
+import { X, MessageCircle, FlipHorizontal, MapPin, ShoppingBag, Check } from 'lucide-react';
 import { CARD_RARITIES, CARD_CONDITIONS } from '@/data/footballData';
 
 export interface CardItem {
@@ -24,6 +24,8 @@ export interface CardItem {
     username: string;
     whatsapp_number: string;
     preferred_bank: string;
+    meetup_area?: string | null;
+    instagram?: string | null;
   };
 }
 
@@ -32,11 +34,15 @@ export function DetailModal({
   onClose,
   whatsappUrl,
   onFilterSeller,
+  inBundle,
+  onToggleBundle,
 }: {
   card: CardItem;
   onClose: () => void;
   whatsappUrl: string;
   onFilterSeller: (sellerId: string, sellerName: string) => void;
+  inBundle: boolean;
+  onToggleBundle: (card: CardItem) => void;
 }) {
   const [showBack, setShowBack] = useState(false);
   const activeImage = showBack && card.back_img_url ? card.back_img_url : card.front_img_url;
@@ -82,39 +88,64 @@ export function DetailModal({
             </p>
           </div>
 
-          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between text-xs">
-            <div>
-              <p className="text-zinc-400">Seller Shop</p>
-              <button
-                type="button"
-                onClick={() => {
-                  onFilterSeller(card.seller_id, card.profiles?.username || 'Seller');
-                  onClose();
-                }}
-                className="font-semibold text-emerald-400 hover:underline text-sm"
-              >
-                {card.profiles?.username} (View Shop)
-              </button>
+          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-zinc-400">Seller Shop</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onFilterSeller(card.seller_id, card.profiles?.username || 'Seller');
+                    onClose();
+                  }}
+                  className="font-semibold text-emerald-400 hover:underline text-sm"
+                >
+                  {card.profiles?.username} (View Shop)
+                </button>
+              </div>
+              <div className="text-right">
+                <p className="text-zinc-400">Payment</p>
+                <p className="text-zinc-200 font-medium">{card.profiles?.preferred_bank}</p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-zinc-400">Payment</p>
-              <p className="text-zinc-200 font-medium">{card.profiles?.preferred_bank}</p>
+
+            <div className="flex items-center justify-between border-t border-zinc-800/80 pt-2 text-zinc-300">
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                {card.profiles?.meetup_area || 'Gadong / Kiulap'}
+              </span>
+              {card.profiles?.instagram && (
+                <span className="text-zinc-400">IG: @{card.profiles.instagram}</span>
+              )}
             </div>
           </div>
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition ${
-              card.status === 'Sold'
-                ? 'bg-zinc-800 text-zinc-500 pointer-events-none'
-                : 'bg-emerald-500 hover:bg-emerald-600 text-zinc-950'
-            }`}
-          >
-            <MessageCircle className="w-4 h-4" />
-            {card.status === 'Sold' ? 'Sold Out' : 'Buy via WhatsApp'}
-          </a>
+          {card.status !== 'Sold' && (
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => onToggleBundle(card)}
+                className={`flex items-center justify-center gap-1.5 py-3 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+                  inBundle
+                    ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400'
+                    : 'bg-zinc-950 border-zinc-700 text-zinc-200 hover:border-emerald-500'
+                }`}
+              >
+                {inBundle ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
+                {inBundle ? 'Added to Bundle' : '+ Add to Bundle'}
+              </button>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-zinc-950 transition"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Buy Now
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </div>
