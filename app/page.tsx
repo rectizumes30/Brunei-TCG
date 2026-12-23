@@ -76,7 +76,13 @@ export default function HomePage() {
       .order('created_at', { ascending: false });
 
     if (!error && data) {
-      setCards(data as unknown as CardItem[]);
+      const loaded = data as unknown as CardItem[];
+      setCards(loaded);
+      const sharedId = new URLSearchParams(window.location.search).get('card');
+      if (sharedId) {
+        const match = loaded.find((c) => c.id === sharedId);
+        if (match) setViewingCard(match);
+      }
     }
     setLoading(false);
   };
