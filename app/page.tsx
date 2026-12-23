@@ -27,6 +27,7 @@ import {
 import { CardItem, DetailModal, EditModal } from '@/components/CardModals';
 import { SellerSettingsModal } from '@/components/SellerSettingsModal';
 import { BundleDrawer } from '@/components/BundleDrawer';
+import { SellerStrip } from '@/components/SellerStrip';
 
 export default function HomePage() {
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -396,6 +397,12 @@ export default function HomePage() {
             )}
           </div>
         </div>
+        <SellerStrip
+          cards={cards}
+          selectedSellerId={selectedSeller?.id || null}
+          onSelectSeller={setSelectedSeller}
+        />
+
         {loading ? (
           <div className="text-center py-16 text-zinc-400">Loading Brunei cards...</div>
         ) : filteredCards.length === 0 ? (
