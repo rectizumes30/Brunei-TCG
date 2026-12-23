@@ -151,7 +151,7 @@ export default function HomePage() {
       const matchesBrand = selectedBrand === 'All' || card.brand === selectedBrand;
       const matchesRarity = selectedRarity === 'All' || card.rarity === selectedRarity;
       const matchesArea =
-        selectedArea === 'All' || (card.profiles?.meetup_area || 'Gadong / Kiulap') === selectedArea;
+        selectedArea === 'All' || (card.profiles?.meetup_area || 'Cube Drop-off').startsWith(selectedArea);
       const matchesCat = selectedCategory === 'All' || card.category === selectedCategory;
       const matchesLeague = selectedLeague === 'All' || card.league_or_confed === selectedLeague;
       const matchesTeam = selectedTeam === 'All' || card.team_name === selectedTeam;
