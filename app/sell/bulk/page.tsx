@@ -18,7 +18,7 @@ interface BulkRow {
   file: File;
   preview: string;
   title: string;
-  playerName: string;
+  playerName: string; brand: string; setName: string; condition: string;
   teamName: string;
   rarity: string;
   priceBnd: string;
@@ -78,7 +78,7 @@ export default function BulkSellPage() {
   };
 
   const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(e.target.files || []).slice(0, Math.max(0, 20 - rows.length));
     if (files.length === 0) return;
 
     const newRows: BulkRow[] = files.slice(0, 20).map((file, idx) => ({
@@ -86,7 +86,7 @@ export default function BulkSellPage() {
       file,
       preview: URL.createObjectURL(file),
       title: '',
-      playerName: '',
+      playerName: '', brand, setName, condition: CARD_CONDITIONS[0],
       teamName: defaultTeam,
       rarity: defaultRarity,
       priceBnd: '',
@@ -139,7 +139,7 @@ export default function BulkSellPage() {
           league_or_confed: leagueOrConfed,
           team_name: row.teamName || defaultTeam,
           rarity: row.rarity,
-          condition: defaultCondition,
+          condition: row.condition,
           price_bnd: parseFloat(row.priceBnd),
           front_img_url: urlData.publicUrl,
           back_img_url: null,
@@ -162,8 +162,8 @@ export default function BulkSellPage() {
     <div className="min-h-screen bg-zinc-950 text-white p-4 pb-20">
       <div className="max-w-3xl mx-auto space-y-5">
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-sm">
-            <ArrowLeft className="w-4 h-4" /> Back to Marketplace
+          <Link href="/dashboard" className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-sm">
+            <ArrowLeft className="w-4 h-4" /> Back to My Shop
           </Link>
           <span className="text-xs text-emerald-400 font-medium flex items-center gap-1">
             <Layers className="w-3.5 h-3.5" /> Up to 20 cards per batch
@@ -172,7 +172,7 @@ export default function BulkSellPage() {
 
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-emerald-400">Bulk Card Uploader</h1>
+            <h1 className="text-xl font-bold text-emerald-400">Bulk Card Uploader (Max 20)</h1>
             <p className="text-xs text-zinc-400 mt-0.5">
               Set your shared box defaults once, then select multiple card photos from your camera roll.
             </p>
