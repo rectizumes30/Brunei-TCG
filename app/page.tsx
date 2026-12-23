@@ -21,7 +21,6 @@ import { supabase } from '@/lib/supabase';
 import {
   CARD_BRANDS,
   CARD_RARITIES,
-  BRUNEI_MEETUP_AREAS,
   CLUB_LEAGUES,
   INTERNATIONAL_CONFEDS,
 } from '@/data/footballData';
@@ -37,7 +36,6 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [selectedRarity, setSelectedRarity] = useState('All');
-  const [selectedArea, setSelectedArea] = useState('All');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedLeague, setSelectedLeague] = useState('All');
   const [selectedTeam, setSelectedTeam] = useState('All');
@@ -150,8 +148,6 @@ export default function HomePage() {
         card.team_name.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesBrand = selectedBrand === 'All' || card.brand === selectedBrand;
       const matchesRarity = selectedRarity === 'All' || card.rarity === selectedRarity;
-      const matchesArea =
-        selectedArea === 'All' || (card.profiles?.meetup_area || 'Cube Drop-off').startsWith(selectedArea);
       const matchesCat = selectedCategory === 'All' || card.category === selectedCategory;
       const matchesLeague = selectedLeague === 'All' || card.league_or_confed === selectedLeague;
       const matchesTeam = selectedTeam === 'All' || card.team_name === selectedTeam;
@@ -164,7 +160,6 @@ export default function HomePage() {
         matchesSearch &&
         matchesBrand &&
         matchesRarity &&
-        matchesArea &&
         matchesCat &&
         matchesLeague &&
         matchesTeam &&
@@ -273,7 +268,7 @@ export default function HomePage() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
@@ -296,16 +291,7 @@ export default function HomePage() {
               ))}
             </select>
 
-            <select
-              value={selectedArea}
-              onChange={(e) => setSelectedArea(e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs"
-            >
-              <option value="All">All Meetup Areas</option>
-              {BRUNEI_MEETUP_AREAS.map((area) => (
-                <option key={area} value={area}>{area}</option>
-              ))}
-            </select>
+
 
             <select
               value={selectedCategory}
