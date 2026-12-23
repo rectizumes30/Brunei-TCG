@@ -37,7 +37,7 @@ export default function BulkSellPage() {
   const [defaultCondition, setDefaultCondition] = useState<string>(CARD_CONDITIONS[0]);
   const [defaultRarity, setDefaultRarity] = useState<string>(CARD_RARITIES[0]);
 
-  const [rows, setRows] = useState<BulkRow[]>([]);
+  const [rows, setRows] = useState<BulkRow[]>([]); const [zoomedImg, setZoomedImg] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
@@ -366,7 +366,5 @@ export default function BulkSellPage() {
             </button>
           </form>
         )}
-      </div>
-    </div>
-  );
+      </div>{zoomedImg && (<div onClick={() => setZoomedImg(null)} className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 cursor-zoom-out"><img src={zoomedImg} alt="Card preview" className="max-h-[82vh] max-w-full rounded-2xl border border-zinc-700 object-contain" /><span className="mt-3 text-xs text-zinc-400">Tap anywhere to close</span></div>)}</div>);
 }
