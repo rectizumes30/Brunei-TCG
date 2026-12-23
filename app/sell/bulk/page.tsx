@@ -287,7 +287,7 @@ export default function BulkSellPage() {
                 className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex gap-3 items-start"
               >
                 <img
-                  src={row.preview}
+                  onClick={() => setZoomedImg(row.preview)} title="Tap to enlarge" style={{ cursor: "zoom-in" }} src={row.preview}
                   alt={`Card ${index + 1}`}
                   className="w-20 h-28 object-cover rounded-lg bg-zinc-950 shrink-0 border border-zinc-800"
                 />
