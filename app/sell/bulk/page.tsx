@@ -319,7 +319,7 @@ export default function BulkSellPage() {
                     value={row.playerName}
                     onChange={(e) => updateRow(row.id, 'playerName', e.target.value)}
                     className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-                  />
+                  /><select value={row.brand} onChange={(e) => updateRow(row.id, 'brand', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_BRANDS.map((b) => (<option key={b} value={b}>{b}</option>))}</select><input type="text" placeholder="Set (e.g. Chrome 24/25)" value={row.setName} onChange={(e) => updateRow(row.id, 'setName', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs" /><select value={row.condition} onChange={(e) => updateRow(row.id, 'condition', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_CONDITIONS.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
 
                   <select
                     value={row.teamName}
