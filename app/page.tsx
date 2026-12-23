@@ -201,71 +201,40 @@ export default function HomePage() {
   const bundleItems = cards.filter((c) => bundleIds.includes(c.id));
   return (
     <div className="min-h-screen bg-zinc-950 text-white pb-20">
-      <header className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold text-emerald-400">
-              Brunei Football TCG
-            </h1>
-            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 mt-1.5 w-fit whitespace-nowrap"><span className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">Market</span><Link href={userId ? "/dashboard" : "/login"} className="px-2.5 py-0.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white">My Shop</Link></nav>
-          </div>
+      <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <h1 className="text-lg sm:text-xl font-bold text-emerald-400 text-center sm:text-left tracking-tight">
+            Brunei Football TCG
+          </h1>
 
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setShowBundleDrawer(true)}
-              className="relative flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition"
-            >
-              <ShoppingBag className="w-4 h-4 text-emerald-400" />
-              <span className="hidden sm:inline">Bundle</span>
-              {bundleItems.length > 0 && (
-                <span className="bg-emerald-500 text-zinc-950 font-bold text-xs px-1.5 py-0.2 rounded-full">
-                  {bundleItems.length}
-                </span>
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 whitespace-nowrap">
+              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">Market</span>
+              <Link href={userId ? "/dashboard" : "/login"} className="px-3 py-1 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">My Shop</Link>
+            </nav>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" onClick={() => setShowBundleDrawer(true)} className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition">
+                <ShoppingBag className="w-4 h-4 text-emerald-400" />
+                <span className="hidden sm:inline">Bundle</span>
+                {bundleItems.length > 0 && <span className="bg-emerald-500 text-zinc-950 font-bold text-xs px-1.5 py-0.2 rounded-full">{bundleItems.length}</span>}
+              </button>
+
+              {userId ? (
+                <>
+                  <button type="button" onClick={() => setShowSellerSettings(true)} title="Shop Settings" className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-zinc-300 hover:text-white transition">
+                    <Settings className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={handleLogout} title="Log Out" className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-zinc-400 hover:text-red-400 transition">
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </>
+              ) : (
+                <Link href="/login" className="bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition">
+                  Seller Login
+                </Link>
               )}
-            </button>
-
-            {userId ? (
-              <>
-                <Link
-                  href="/sell"
-                  className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg transition"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  Sell
-                </Link>
-                <Link
-                  href="/sell/bulk"
-                  className="flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/40 text-emerald-400 font-semibold text-xs sm:text-sm px-2.5 py-2 rounded-lg transition"
-                >
-                  Bulk
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowSellerSettings(true)}
-                  title="Shop Settings"
-                  className="p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 hover:text-emerald-400"
-                >
-                  <Settings className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Log Out"
-                  className="p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-400 hover:text-white"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                className="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition"
-              >
-                <User className="w-4 h-4 text-emerald-400" />
-                Seller Login
-              </Link>
-            )}
+            </div>
           </div>
         </div>
       </header>
