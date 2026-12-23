@@ -2,32 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, PlusCircle, MessageCircle, LogOut, User } from 'lucide-react';
+import {
+  Search,
+  PlusCircle,
+  MessageCircle,
+  LogOut,
+  User,
+  Pencil,
+  Trash2,
+  Eye,
+  X,
+} from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { CARD_BRANDS, CLUB_LEAGUES, INTERNATIONAL_CONFEDS } from '@/data/footballData';
-
-interface CardItem {
-  id: string;
-  seller_id: string;
-  title: string;
-  player_name: string;
-  brand: string;
-  set_name: string | null;
-  category: string;
-  league_or_confed: string;
-  team_name: string;
-  rarity: string;
-  condition: string;
-  price_bnd: number;
-  front_img_url: string;
-  back_img_url: string | null;
-  status: 'Available' | 'Reserved' | 'Sold';
-  profiles: {
-    username: string;
-    whatsapp_number: string;
-    preferred_bank: string;
-  };
-}
+import { CardItem, DetailModal, EditModal } from '@/components/CardModals';
 
 export default function HomePage() {
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -39,6 +27,11 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedLeague, setSelectedLeague] = useState('All');
   const [selectedTeam, setSelectedTeam] = useState('All');
+  const [selectedSeller, setSelectedSeller] = useState<{ id: string; name: string } | null>(null);
+  const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
+
+  const [viewingCard, setViewingCard] = useState<CardItem | null>(null);
+  const [editingCard, setEditingCard] = useState<CardItem | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -62,9 +55,22 @@ export default function HomePage() {
 
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
     await supabase.from('cards').update({ status: newStatus }).eq('id', cardId);
-    setCards((prev) =>
-      prev.map((c) => (c.id === cardId ? { ...c, status: newStatus } : c))
-    );
+    setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, status: newStatus } : c)));
+  };
+
+  const handleEditSave = async (cardId: string, updates: Partial<CardItem>) => {
+    const { error } = await supabase.from('cards').update(updates).eq('id', cardId);
+    if (!error) {
+      setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, ...updates } : c)));
+    }
+  };
+
+  const handleDeleteCard = async (cardId: string, cardTitle: string) => {
+    if (!window.confirm(`Delete "${cardTitle}" permanently?`)) return;
+    const { error } = await supabase.from('cards').delete().eq('id', cardId);
+    if (!error) {
+      setCards((prev) => prev.filter((c) => c.id !== cardId));
+    }
   };
 
   const handleLogout = async () => {
@@ -81,8 +87,8 @@ export default function HomePage() {
         `• Price: BND $${Number(card.price_bnd).toFixed(2)}\n` +
         `Is it still available via ${card.profiles?.preferred_bank || 'Bank Transfer / Drop-off'}?`
     );
-    return "https://wa.me/" + phone + "?text=" + text;
-};
+    return 'https://wa.me/' + phone + '?text=' + text;
+  };
 
   const allLeagues =
     selectedCategory === 'Club'
@@ -96,18 +102,32 @@ export default function HomePage() {
       ? CLUB_LEAGUES[selectedLeague] || INTERNATIONAL_CONFEDS[selectedLeague] || []
       : [];
 
-  const filteredCards = cards.filter((card) => {
-    const matchesSearch =
-      card.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      card.player_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      card.team_name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesBrand = selectedBrand === 'All' || card.brand === selectedBrand;
-    const matchesCat = selectedCategory === 'All' || card.category === selectedCategory;
-    const matchesLeague = selectedLeague === 'All' || card.league_or_confed === selectedLeague;
-    const matchesTeam = selectedTeam === 'All' || card.team_name === selectedTeam;
+  const filteredCards = cards
+    .filter((card) => {
+      const matchesSearch =
+        card.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        card.player_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        card.team_name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesBrand = selectedBrand === 'All' || card.brand === selectedBrand;
+      const matchesCat = selectedCategory === 'All' || card.category === selectedCategory;
+      const matchesLeague = selectedLeague === 'All' || card.league_or_confed === selectedLeague;
+      const matchesTeam = selectedTeam === 'All' || card.team_name === selectedTeam;
+      const matchesSeller = !selectedSeller || card.seller_id === selectedSeller.id;
 
-    return matchesSearch && matchesBrand && matchesCat && matchesLeague && matchesTeam;
-  });
+      return (
+        matchesSearch &&
+        matchesBrand &&
+        matchesCat &&
+        matchesLeague &&
+        matchesTeam &&
+        matchesSeller
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return Number(a.price_bnd) - Number(b.price_bnd);
+      if (sortBy === 'price_desc') return Number(b.price_bnd) - Number(a.price_bnd);
+      return 0;
+    });
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
       <header className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
@@ -154,15 +174,27 @@ export default function HomePage() {
 
       <main className="max-w-6xl mx-auto p-4 space-y-6">
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
-            <input
-              type="text"
-              placeholder="Search player, card title, or club (e.g. Messi, Arsenal, Yamal)..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
-            />
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
+              <input
+                type="text"
+                placeholder="Search player, card title, or club..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'newest' | 'price_asc' | 'price_desc')}
+              className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm"
+            >
+              <option value="newest">Sort: Newest First</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -217,15 +249,30 @@ export default function HomePage() {
               ))}
             </select>
           </div>
+
+          {selectedSeller && (
+            <div className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3.5 py-2 text-xs">
+              <span>
+                Showing shop: <strong className="text-emerald-400">{selectedSeller.name}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedSeller(null)}
+                className="flex items-center gap-1 text-zinc-300 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" /> Clear Shop
+              </button>
+            </div>
+          )}
         </div>
 
         {loading ? (
           <div className="text-center py-16 text-zinc-400">Loading Brunei cards...</div>
         ) : filteredCards.length === 0 ? (
           <div className="text-center py-16 bg-zinc-900/50 border border-zinc-800 rounded-2xl">
-            <p className="text-zinc-300 font-medium">No football cards found yet.</p>
+            <p className="text-zinc-300 font-medium">No football cards found.</p>
             <p className="text-zinc-500 text-sm mt-1">
-              Be the first to list your cards for Brunei collectors!
+              Try clearing filters or list a card for Brunei collectors!
             </p>
           </div>
         ) : (
@@ -238,7 +285,10 @@ export default function HomePage() {
                   className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative aspect-[3/4] bg-zinc-950">
+                    <div
+                      onClick={() => setViewingCard(card)}
+                      className="relative aspect-[3/4] bg-zinc-950 cursor-pointer group"
+                    >
                       <img
                         src={card.front_img_url}
                         alt={card.title}
@@ -255,6 +305,10 @@ export default function HomePage() {
                       >
                         {card.status}
                       </span>
+                      <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-zinc-950/80 text-xs px-2.5 py-1 rounded-full text-zinc-200">
+                        <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                        {card.back_img_url ? 'Front & Back' : 'Inspect'}
+                      </span>
                     </div>
 
                     <div className="p-3.5 space-y-1.5">
@@ -262,7 +316,10 @@ export default function HomePage() {
                         <span>{card.brand}</span>
                         <span>{card.team_name}</span>
                       </div>
-                      <h2 className="font-semibold text-base leading-snug line-clamp-1">
+                      <h2
+                        onClick={() => setViewingCard(card)}
+                        className="font-semibold text-base leading-snug line-clamp-1 cursor-pointer hover:text-emerald-400"
+                      >
                         {card.title}
                       </h2>
                       <p className="text-xs text-zinc-400">
@@ -275,26 +332,57 @@ export default function HomePage() {
                   </div>
 
                   <div className="p-3.5 pt-0 space-y-2">
-                    <div className="text-xs text-zinc-400 border-t border-zinc-800 pt-2 flex justify-between">
-                      <span>Seller: {card.profiles?.username}</span>
+                    <div className="text-xs text-zinc-400 border-t border-zinc-800 pt-2 flex justify-between items-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedSeller({
+                            id: card.seller_id,
+                            name: card.profiles?.username || 'Seller',
+                          })
+                        }
+                        className="hover:text-emerald-400 underline decoration-zinc-700"
+                      >
+                        {card.profiles?.username}
+                      </button>
                       <span className="text-zinc-300">{card.profiles?.preferred_bank}</span>
                     </div>
 
                     {isOwner ? (
-                      <select
-                        value={card.status}
-                        onChange={(e) =>
-                          handleStatusChange(
-                            card.id,
-                            e.target.value as 'Available' | 'Reserved' | 'Sold'
-                          )
-                        }
-                        className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-2 text-xs font-medium"
-                      >
-                        <option value="Available">Status: Available</option>
-                        <option value="Reserved">Status: Reserved</option>
-                        <option value="Sold">Status: Sold</option>
-                      </select>
+                      <div className="flex gap-1.5">
+                        <select
+                          value={card.status}
+                          onChange={(e) =>
+                            handleStatusChange(
+                              card.id,
+                              e.target.value as 'Available' | 'Reserved' | 'Sold'
+                            )
+                          }
+                          className="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-2 text-xs font-medium"
+                        >
+                          <option value="Available">Available</option>
+                          <option value="Reserved">Reserved</option>
+                          <option value="Sold">Sold</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => setEditingCard(card)}
+                          title="Edit Price & Details"
+                          className="p-2 bg-zinc-950 border border-zinc-700 rounded-lg text-zinc-300 hover:text-emerald-400"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCard(card.id, card.title)}
+                          title="Delete Listing"
+                          className="p-2 bg-zinc-950 border border-zinc-700 rounded-lg text-zinc-300 hover:text-red-400"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     ) : (
                       <a
                         href={generateWhatsAppUrl(card)}
@@ -317,8 +405,24 @@ export default function HomePage() {
           </div>
         )}
       </main>
+
+      {viewingCard && (
+        <DetailModal
+          card={viewingCard}
+          onClose={() => setViewingCard(null)}
+          whatsappUrl={generateWhatsAppUrl(viewingCard)}
+          onFilterSeller={(id, name) => setSelectedSeller({ id, name })}
+        />
+      )}
+
+      {editingCard && (
+        <EditModal
+          card={editingCard}
+          onClose={() => setEditingCard(null)}
+          onSave={handleEditSave}
+        />
+      )}
     </div>
   );
 }
-
 
