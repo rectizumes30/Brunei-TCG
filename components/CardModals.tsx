@@ -49,25 +49,14 @@ export function DetailModal({
   const handleShare = async () => {
     const shareUrl = window.location.origin + "/?card=" + card.id;
     const caption = [card.title + " (" + card.brand + " - " + card.team_name + ")", "Price: BND $" + Number(card.price_bnd).toFixed(2), "Seller: " + (card.profiles?.username || ""), "View & Buy: " + shareUrl].join(String.fromCharCode(10));
-    if (navigator.share) {
-      try {
-        const res = await fetch(activeImage);
-        const blob = await res.blob();
-        const file = new File([blob], "football-card.jpg", { type: blob.type || "image/jpeg" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: card.title + " — Brunei Football TCG", text: caption });
-          return;
-        }
-      } catch {}
-      try {
-        await navigator.share({ title: card.title + " — Brunei Football TCG", text: caption, url: shareUrl });
-        return;
-      } catch {}
+    if (navigator.share) { try { const r = await fetch(activeImage); const b = await r.blob(); const f = new File([b], "card.jpg", { type: b.type || "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: card.title, text: caption }); return; } } catch {} 
+      try { await navigator.share({ title: card.title + " — Brunei Football TCG", text: caption, url: shareUrl }); return; } catch {}
     }
     await navigator.clipboard.writeText(caption);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
+  const activeImage = showBack && card.back_img_url ? card.back_img_url : card.front_img_url;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
