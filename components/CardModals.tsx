@@ -46,18 +46,11 @@ export function DetailModal({
 }) {
   const [showBack, setShowBack] = useState(false);
   const [copied, setCopied] = useState(false);
-
   const handleShare = async () => {
-    const shareUrl = window.location.origin + '/?card=' + card.id;
-    const caption = card.title + ' (' + card.brand + ' • ' + card.team_name + ')
-Price: BND $' + Number(card.price_bnd).toFixed(2) + '
-Seller: ' + (card.profiles?.username || '') + '
-View & Buy: ' + shareUrl;
+    const shareUrl = window.location.origin + "/?card=" + card.id;
+    const caption = [card.title + " (" + card.brand + " - " + card.team_name + ")", "Price: BND $" + Number(card.price_bnd).toFixed(2), "Seller: " + (card.profiles?.username || ""), "View & Buy: " + shareUrl].join(String.fromCharCode(10));
     if (navigator.share) {
-      try {
-        await navigator.share({ title: card.title + ' — Brunei Football TCG', text: caption, url: shareUrl });
-        return;
-      } catch {}
+      try { await navigator.share({ title: card.title + " — Brunei Football TCG", text: caption, url: shareUrl }); return; } catch {}
     }
     await navigator.clipboard.writeText(caption);
     setCopied(true);
@@ -74,6 +67,7 @@ View & Buy: ' + shareUrl;
           </span>
           <div className="flex items-center gap-2">
             <button type="button" onClick={handleShare} className="flex items-center gap-1 bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium px-2.5 py-1 rounded-lg text-zinc-200 transition">
+              {copied ? <><Check className="w-3.5 h-3.5 text-emerald-400" /><span className="text-emerald-400">Copied!</span></> : <><Share2 className="w-3.5 h-3.5 text-emerald-400" /><span>Share</span></>}
             </button>
             <button onClick={onClose} className="p-1 text-zinc-400 hover:text-white">
               <X className="w-5 h-5" />
