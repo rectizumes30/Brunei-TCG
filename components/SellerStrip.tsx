@@ -1,7 +1,8 @@
 'use client';
 
-import { Store } from 'lucide-react';
+import { Store, Star } from 'lucide-react';
 import { CardItem } from './CardModals';
+import { SellerReview } from './SellerReviewModal';
 
 interface SellerSummary {
   id: string;
@@ -12,17 +13,20 @@ interface SellerSummary {
 
 export function SellerStrip({
   cards,
+  reviews,
   selectedSellerId,
   onSelectSeller,
+  onOpenReviews,
 }: {
   cards: CardItem[];
+  reviews: SellerReview[];
   selectedSellerId: string | null;
   onSelectSeller: (seller: { id: string; name: string } | null) => void;
+  onOpenReviews: (seller: { id: string; name: string }) => void;
 }) {
   const sellerMap = cards.reduce<Record<string, SellerSummary>>((acc, card) => {
     const id = card.seller_id;
     const name = card.profiles?.username || 'Seller';
-    if (!acc[id]) {
       acc[id] = {
         id,
         name,
@@ -37,7 +41,6 @@ export function SellerStrip({
   }, {});
 
   const sellers = Object.values(sellerMap).sort((a, b) => b.availableCount - a.availableCount);
-
   if (sellers.length === 0) return null;
 
   return (
@@ -61,14 +64,19 @@ export function SellerStrip({
       <div className="flex gap-2.5 overflow-x-auto pb-1">
         {sellers.map((seller) => {
           const isSelected = selectedSellerId === seller.id;
+          const sReviews = reviews.filter((r) => r.seller_id === seller.id);
+          const avg =
+            sReviews.length > 0
+              ? (sReviews.reduce((s, r) => s + r.rating, 0) / sReviews.length).toFixed(1)
+              : null;
+
           return (
-            <button
+            <div
               key={seller.id}
-              type="button"
               onClick={() =>
                 onSelectSeller(isSelected ? null : { id: seller.id, name: seller.name })
               }
-              className={`shrink-0 text-left px-3.5 py-2.5 rounded-xl border transition max-w-[230px] ${
+              className={`shrink-0 cursor-pointer text-left px-3.5 py-2.5 rounded-xl border transition max-w-[250px] ${
                 isSelected
                   ? 'bg-emerald-500/15 border-emerald-500'
                   : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
@@ -82,8 +90,21 @@ export function SellerStrip({
                   {seller.availableCount} active
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-400 truncate mt-1">{seller.handover}</p>
-            </button>
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <p className="text-[11px] text-zinc-400 truncate">{seller.handover}</p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenReviews({ id: seller.id, name: seller.name });
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[11px] text-amber-400 hover:underline shrink-0"
+                >
+                  <Star className="w-3 h-3 fill-amber-400" />
+                  {avg ? `${avg} (${sReviews.length})` : 'Rate'}
+                </button>
+              </div>
+            </div>
           );
         })}
       </div>

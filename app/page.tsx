@@ -28,9 +28,11 @@ import { CardItem, DetailModal, EditModal } from '@/components/CardModals';
 import { SellerSettingsModal } from '@/components/SellerSettingsModal';
 import { BundleDrawer } from '@/components/BundleDrawer';
 import { SellerStrip } from '@/components/SellerStrip';
+import { SellerReview, SellerReviewModal } from '@/components/SellerReviewModal';
 
 export default function HomePage() {
   const [cards, setCards] = useState<CardItem[]>([]);
+  const [reviews, setReviews] = useState<SellerReview[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -54,6 +56,7 @@ export default function HomePage() {
   const [editingCard, setEditingCard] = useState<CardItem | null>(null);
   const [showSellerSettings, setShowSellerSettings] = useState(false);
   const [showBundleDrawer, setShowBundleDrawer] = useState(false);
+  const [reviewingSeller, setReviewingSeller] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -62,6 +65,7 @@ export default function HomePage() {
     const savedFavs = localStorage.getItem('brunei_tcg_favorites');
     if (savedFavs) setFavorites(JSON.parse(savedFavs));
     fetchCards();
+    fetchReviews();
   }, []);
 
   const fetchCards = async () => {
@@ -88,6 +92,14 @@ export default function HomePage() {
     setBundleIds((prev) =>
       prev.includes(card.id) ? prev.filter((id) => id !== card.id) : [...prev, card.id]
     );
+  };
+
+  const fetchReviews = async () => {
+    const { data } = await supabase
+      .from('seller_reviews')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (data) setReviews(data as SellerReview[]);
   };
 
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
@@ -399,8 +411,10 @@ export default function HomePage() {
         </div>
         <SellerStrip
           cards={cards}
+          reviews={reviews}
           selectedSellerId={selectedSeller?.id || null}
           onSelectSeller={setSelectedSeller}
+          onOpenReviews={setReviewingSeller}
         />
 
         {loading ? (
@@ -608,6 +622,15 @@ export default function HomePage() {
           onRemove={(id) => setBundleIds((prev) => prev.filter((item) => item !== id))}
           onClear={() => setBundleIds([])}
           onClose={() => setShowBundleDrawer(false)}
+        />
+      )}
+      {reviewingSeller && (
+        <SellerReviewModal
+          sellerId={reviewingSeller.id}
+          sellerName={reviewingSeller.name}
+          reviews={reviews}
+          onClose={() => setReviewingSeller(null)}
+          onReviewAdded={fetchReviews}
         />
       )}
     </div>
