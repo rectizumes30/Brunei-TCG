@@ -17,6 +17,8 @@ import {
   Settings,
   MapPin,
   SlidersHorizontal,
+  LayoutGrid,
+  Grid3X3,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import {
@@ -46,7 +48,7 @@ export default function HomePage() {
   const [selectedSeller, setSelectedSeller] = useState<{ id: string; name: string } | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
 
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(false); const [viewMode, setViewMode] = useState<'comfortable' | 'compact'>('comfortable'); const [visibleCount, setVisibleCount] = useState(24);
   const [hideSold, setHideSold] = useState(false);
   const [onlyMyListings, setOnlyMyListings] = useState(false);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -447,7 +449,7 @@ export default function HomePage() {
                   <div>
                     <div className="relative aspect-[3/4] bg-zinc-950">
                       <img
-                        src={card.front_img_url}
+                        loading="lazy" decoding="async" src={card.front_img_url}
                         alt={card.title}
                         onClick={() => setViewingCard(card)}
                         className="w-full h-full object-cover cursor-pointer"
@@ -591,6 +593,13 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        )}
+        {filteredCards.length > visibleCount && (
+          <div className="flex justify-center pt-4">
+            <button type="button" onClick={() => setVisibleCount((v) => v + 24)} className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full transition">
+              Load More Cards ({filteredCards.length - visibleCount} remaining)
+            </button>
           </div>
         )}
       </main>

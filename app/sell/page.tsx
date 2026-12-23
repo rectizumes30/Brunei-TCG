@@ -1,4 +1,5 @@
 'use client';
+import { compressCardImage } from '@/lib/compressImage';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';

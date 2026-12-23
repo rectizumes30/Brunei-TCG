@@ -1,4 +1,5 @@
 'use client';
+import { compressCardImage } from '@/lib/compressImage';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -118,11 +119,12 @@ export default function BulkSellPage() {
         const row = rows[i];
         setProgress(`Uploading card ${i + 1} of ${rows.length}...`);
 
-        const ext = row.file.name.split('.').pop() || 'jpg';
+        const compressed = await compressCardImage(row.file);
+        const ext = compressed.name.split('.').pop() || 'jpg';
         const path = `${userId}/${Date.now()}-bulk-${i}.${ext}`;
         const { error: uploadErr } = await supabase.storage
           .from('card-images')
-          .upload(path, row.file);
+          .upload(path, compressed);
 
         if (uploadErr) throw uploadErr;
 
