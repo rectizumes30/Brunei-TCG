@@ -7,7 +7,7 @@ import {
   PlusCircle,
   Search,
   Pencil,
-  Trash2,
+  Trash2, Pin,
   Settings,
   LogOut,
   Share2,
@@ -71,7 +71,7 @@ export default function SellerDashboardPage() {
     }
   };
 
-  const handleDelete = async (cardId: string, title: string) => {
+  const togglePin = async (card: any) => { const next = !card.is_pinned; await supabase.from('cards').update({ is_pinned: next }).eq('id', card.id); setCards((prev) => prev.map((c) => (c.id === card.id ? { ...c, is_pinned: next } : c))); }; const handleDelete = async (cardId: string, title: string) => {
     if (!window.confirm(`Delete "${title}" permanently?`)) return;
     const { error } = await supabase.from('cards').delete().eq('id', cardId);
     if (!error) {
@@ -274,7 +274,7 @@ export default function SellerDashboardPage() {
                   </select>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <button type="button" onClick={() => togglePin(card)} title={card.is_pinned ? "Unpin card" : "Pin to top of shop"} className={`p-2 rounded-lg border transition ${card.is_pinned ? "bg-amber-500/15 border-amber-500/40 text-amber-400" : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-amber-400"}`}><Pin className="w-4 h-4" /></button><button
                       type="button"
                       onClick={() => setEditingCard(card)}
                       className="p-2 bg-zinc-950 border border-zinc-700 rounded-lg text-zinc-300 hover:text-emerald-400"

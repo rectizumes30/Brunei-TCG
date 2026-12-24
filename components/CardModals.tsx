@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { X, MessageCircle, FlipHorizontal, MapPin, ShoppingBag, Check, Share2 } from 'lucide-react';
 import { CARD_RARITIES, CARD_CONDITIONS } from '@/data/footballData';
 
-export interface CardItem {
+export interface CardItem { is_pinned?: boolean; 
   id: string;
   seller_id: string;
   title: string;

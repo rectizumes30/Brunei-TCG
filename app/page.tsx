@@ -192,7 +192,7 @@ export default function HomePage() {
         matchesFav
       );
     })
-    .sort((a, b) => {
+    .sort((a, b) => { if (Boolean(b.is_pinned) !== Boolean(a.is_pinned)) return Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned));
       if (sortBy === 'price_asc') return Number(a.price_bnd) - Number(b.price_bnd);
       if (sortBy === 'price_desc') return Number(b.price_bnd) - Number(a.price_bnd);
       return 0;
