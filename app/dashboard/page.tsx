@@ -103,42 +103,26 @@ export default function SellerDashboardPage() {
   );
   return (
     <div className="min-h-screen bg-zinc-950 text-white pb-20">
-      <header className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 sm:gap-5">
-            <Link href="/" className="text-base sm:text-xl font-bold text-emerald-400 truncate">
-              Brunei Football TCG
-            </Link>
-            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 shrink-0">
-              <Link
-                href="/"
-                className="px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition"
-              >
-                Market
-              </Link>
-              <span className="px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-zinc-950">
-                My Shop
-              </span>
-            </nav>
-          </div>
+      <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <Link href="/" className="text-lg sm:text-xl font-bold text-emerald-400 text-center sm:text-left tracking-tight">
+            Brunei Football TCG
+          </Link>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              title="Shop Settings"
-              className="p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 hover:text-emerald-400"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Log Out"
-              className="p-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-400 hover:text-white"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+            <nav className="flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800 whitespace-nowrap">
+              <Link href="/" className="px-3 py-1 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">Market</Link>
+              <span className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950">My Shop</span>
+            </nav>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" onClick={() => setShowSettings(true)} title="Shop Settings" className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-zinc-300 hover:text-white transition">
+                <Settings className="w-4 h-4" />
+              </button>
+              <button type="button" onClick={handleLogout} title="Log Out" className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 p-2 rounded-xl text-zinc-400 hover:text-red-400 transition">
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
