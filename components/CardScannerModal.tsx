@@ -165,7 +165,11 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
         {mode === 'scan' ? (
           <div className="space-y-3">
             <div className="relative w-full aspect-[3/4] bg-black rounded-2xl overflow-hidden border border-zinc-800 flex items-center justify-center">
-              {camError ? <p className="text-xs text-zinc-400 text-center px-6">{camError}</p> : (
+              {capturedFile && imgSrc ? (
+                <div className="w-[72%] aspect-[5/7] rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-lg">
+                  <img src={imgSrc} alt="Snapped card" className="w-full h-full object-cover" />
+                </div>
+              ) : camError ? <p className="text-xs text-zinc-400 text-center px-6">{camError}</p> : (
                 <>
                   <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
                   <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
@@ -176,19 +180,17 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
                 </>
               )}
             </div>
-            {!camError && <button type="button" onClick={handleCapture} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Camera className="w-4 h-4" /> Snap Card</button>}
-          </div>
-        ) : mode === 'review' && imgSrc ? (
-          <div className="space-y-3">
-            <p className="text-[11px] text-zinc-400 text-center">Happy with this shot, or want to adjust the crop?</p>
-            <div className="relative w-[260px] h-[364px] mx-auto bg-zinc-950 rounded-2xl overflow-hidden border-2 border-emerald-400">
-              <img src={imgSrc} alt="Captured card preview" className="w-full h-full object-cover" />
-            </div>
-            <button type="button" onClick={() => { if (capturedFile) { onConfirm(capturedFile); onClose(); } }} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Check className="w-4 h-4" /> Use This Photo</button>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setMode('crop')} className="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-semibold py-2.5 rounded-xl text-xs transition">Adjust Crop</button>
-              <button type="button" onClick={() => setMode('scan')} className="bg-zinc-950 border border-zinc-800 hover:text-white text-zinc-300 font-semibold py-2.5 rounded-xl text-xs transition">Retake Photo</button>
-            </div>
+            {capturedFile ? (
+              <div className="space-y-2">
+                <button type="button" onClick={() => { onConfirm(capturedFile); onClose(); }} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Check className="w-4 h-4" /> Use Photo</button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setMode('crop')} className="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-semibold py-2.5 rounded-xl text-xs transition">Crop / Adjust</button>
+                  <button type="button" onClick={() => { setCapturedFile(null); setImgSrc(null); }} className="bg-zinc-950 border border-zinc-800 hover:text-white text-zinc-300 font-semibold py-2.5 rounded-xl text-xs transition">Retake</button>
+                </div>
+              </div>
+            ) : !camError && (
+              <button type="button" onClick={handleCapture} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Camera className="w-4 h-4" /> Snap Card</button>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
