@@ -1,4 +1,5 @@
 'use client';
+import { CardScannerModal } from '@/components/CardScannerModal';
 import { compressCardImage } from '@/lib/compressImage';
 
 import { useState, useEffect } from 'react';
@@ -38,7 +39,7 @@ export default function BulkSellPage() {
   const [defaultCondition, setDefaultCondition] = useState<string>(CARD_CONDITIONS[0]);
   const [defaultRarity, setDefaultRarity] = useState<string>(CARD_RARITIES[0]);
 
-  const [rows, setRows] = useState<BulkRow[]>([]); const [zoomedImg, setZoomedImg] = useState<string | null>(null);
+  const [rows, setRows] = useState<BulkRow[]>([]); const [zoomedImg, setZoomedImg] = useState<string | null>(null); const [cropRowId, setCropRowId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
@@ -292,7 +293,7 @@ export default function BulkSellPage() {
                   onClick={() => setZoomedImg(row.preview)} title="Tap to enlarge" style={{ cursor: "zoom-in" }} src={row.preview}
                   alt={`Card ${index + 1}`}
                   className="w-20 h-28 object-cover rounded-lg bg-zinc-950 shrink-0 border border-zinc-800"
-                />
+                /><button type="button" onClick={() => setCropRowId(row.id)} className="mt-1 w-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-semibold text-[10px] py-1 rounded-lg">Scan / Crop</button>
 
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="sm:col-span-2 flex items-center justify-between gap-2">
@@ -366,7 +367,7 @@ export default function BulkSellPage() {
             >
               {uploading ? progress : `Publish All ${rows.length} Cards`}
             </button>
-          </form>
+          {cropRowId && (() => { const r = rows.find((x) => x.id === cropRowId); return r ? <CardScannerModal title="Frame Card Photo" initialFile={r.file} onConfirm={(f) => setRows((prev) => prev.map((x) => x.id === r.id ? { ...x, file: f, preview: URL.createObjectURL(f) } : x))} onClose={() => setCropRowId(null)} /> : null; })()}</form>
         )}
       </div>{zoomedImg && (<div onClick={() => setZoomedImg(null)} className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 cursor-zoom-out"><img src={zoomedImg} alt="Card preview" className="max-h-[82vh] max-w-full rounded-2xl border border-zinc-700 object-contain" /><span className="mt-3 text-xs text-zinc-400">Tap anywhere to close</span></div>)}</div>);
 }

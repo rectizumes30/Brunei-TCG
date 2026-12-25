@@ -1,4 +1,5 @@
 'use client';
+import { CardScannerModal } from '@/components/CardScannerModal';
 import { compressCardImage } from '@/lib/compressImage';
 
 import { useState, useEffect } from 'react';
@@ -29,7 +30,7 @@ export default function SellPage() {
   const [priceBnd, setPriceBnd] = useState('');
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); const [scanTarget, setScanTarget] = useState<'front' | 'back' | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -276,7 +277,7 @@ export default function SellPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <span className="block text-sm text-zinc-300 mb-1">Front Photo *</span>
+              <span className="block text-sm text-zinc-300 mb-1">Front Photo * <button type="button" onClick={() => setScanTarget('front')} className="ml-1.5 text-[11px] font-semibold text-emerald-400 hover:underline">[Scan / Crop]</button></span>
               <input
                 type="file"
                 accept="image/*"
@@ -286,7 +287,7 @@ export default function SellPage() {
               />
             </div>
             <div>
-              <span className="block text-sm text-zinc-300 mb-1">Back Photo (Optional)</span>
+              <span className="block text-sm text-zinc-300 mb-1">Back Photo <button type="button" onClick={() => setScanTarget('back')} className="ml-1 text-[11px] font-semibold text-emerald-400 hover:underline">[Scan / Crop]</button></span>
               <input
                 type="file"
                 accept="image/*"
@@ -303,7 +304,7 @@ export default function SellPage() {
           >
             {loading ? 'Compressing & Uploading...' : 'Publish Card Listing'}
           </button>
-        </form>
+        </form>{scanTarget && <CardScannerModal title={scanTarget === 'front' ? 'Scan / Crop Front Card' : 'Scan / Crop Back Card'} initialFile={scanTarget === 'front' ? frontFile : backFile} onConfirm={(f) => { if (scanTarget === 'front') { setFrontFile(f); } else { setBackFile(f); } }} onClose={() => setScanTarget(null)} />}
       </div>
     </div>
   );
