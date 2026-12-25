@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import { Camera, Upload, RotateCw, Check, X, ZoomIn } from 'lucide-react';
+import { Camera, Upload, RotateCw, Sparkles, Check, X, ZoomIn } from 'lucide-react';
 
 interface CardScannerModalProps {
   title?: string;
@@ -89,7 +89,7 @@ export function CardScannerModal({ title = 'Scan or Crop Card', initialFile = nu
     setMode('crop');
   };
 
-  const handleSaveCrop = () => {
+  const autoFitCard = () => { const img = imgRef.current; if (!img || !img.naturalWidth) return; const w = 140; const h = Math.max(140, Math.round((img.naturalHeight / img.naturalWidth) * 140)); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); if (!cx) return; cx.drawImage(img, 0, 0, w, h); const d = cx.getImageData(0, 0, w, h).data; let br = 0, bg = 0, bb = 0, n = 0; for (let x = 0; x < w; x++) { for (const y of [1, h - 2]) { const i = (y * w + x) * 4; br += d[i]; bg += d[i+1]; bb += d[i+2]; n++; } } br /= n; bg /= n; bb /= n; let minX = w, maxX = 0, minY = h, maxY = 0, hits = 0; for (let y = 4; y < h - 4; y++) { for (let x = 4; x < w - 4; x++) { const i = (y * w + x) * 4; const diff = Math.abs(d[i] - br) + Math.abs(d[i+1] - bg) + Math.abs(d[i+2] - bb); if (diff > 75) { hits++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; } } } const bw = maxX - minX, bh = maxY - minY; if (hits > 80 && bw > w * 0.22 && bh > h * 0.22 && bw < w * 0.96 && bh < h * 0.96) { const boxAspect = bw / bh; const cardAspect = 5 / 7; let z = boxAspect > cardAspect ? (w / bw) : (h / bh); z = Math.min(2.6, Math.max(1, Number((z * 0.96).toFixed(2)))); const cxNorm = (minX + maxX) / 2 / w - 0.5; const cyNorm = (minY + maxY) / 2 / h - 0.5; setRotation(0); setZoom(z); setOffset({ x: Math.round(-cxNorm * 260 * z), y: Math.round(-cyNorm * 364 * z) }); } }; const handleSaveCrop = () => {
     const img = imgRef.current;
     if (!img) return;
     const canvas = document.createElement('canvas');
@@ -171,12 +171,12 @@ export function CardScannerModal({ title = 'Scan or Crop Card', initialFile = nu
                   onPointerCancel={() => setDragging(false)}
                   className="relative w-[260px] h-[364px] mx-auto bg-zinc-950 rounded-2xl overflow-hidden border-2 border-emerald-400 touch-none cursor-grab active:cursor-grabbing select-none"
                 >
-                  <img ref={imgRef} src={imgSrc} alt="Crop preview" draggable={false} style={{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${rotation}deg) scale(${zoom})` }} className="w-full h-full object-cover pointer-events-none" />
+                  <img ref={imgRef} src={imgSrc} alt="Crop preview" onLoad={autoFitCard} draggable={false} style={{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${rotation}deg) scale(${zoom})` }} className="w-full h-full object-cover pointer-events-none" />
                 </div>
                 <div className="flex items-center gap-2.5 px-1">
                   <ZoomIn className="w-4 h-4 text-zinc-400 shrink-0" />
                   <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full accent-emerald-500" />
-                  <button type="button" onClick={() => setRotation((r) => (r + 90) % 360)} title="Rotate 90°" className="bg-zinc-950 border border-zinc-800 p-2 rounded-lg text-zinc-300 hover:text-white"><RotateCw className="w-4 h-4" /></button>
+                  <button type="button" onClick={autoFitCard} title="Auto-Fit Card" className="bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-2 rounded-lg text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold flex items-center gap-1 shrink-0"><Sparkles className="w-3.5 h-3.5" /> Auto-Fit</button><button type="button" onClick={() => setRotation((r) => (r + 90) % 360)} title="Rotate 90°" className="bg-zinc-950 border border-zinc-800 p-2 rounded-lg text-zinc-300 hover:text-white"><RotateCw className="w-4 h-4" /></button>
                 </div>
                 <button type="button" onClick={handleSaveCrop} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition">
                   <Check className="w-4 h-4" /> Use Framed Card Photo
