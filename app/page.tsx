@@ -458,9 +458,9 @@ export default function HomePage() {
                     </div>
 
                     <div className="p-3.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs text-zinc-400">
-                        <span>{card.brand}</span>
-                        <span>{card.team_name}</span>
+                      <div className={viewMode === "compact" ? "hidden" : "flex items-center justify-between gap-1.5 text-[11px] text-zinc-400"}>
+                        <span className="truncate">{card.brand}</span>
+                        <span className="truncate text-right">{card.team_name}</span>
                       </div>
                       <h2
                         onClick={() => setViewingCard(card)}
@@ -475,7 +475,7 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="px-3.5 pb-3 pt-2 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs"><span className="text-zinc-300 font-medium truncate">{card.profiles?.username || 'Seller'}</span><span className={`font-semibold shrink-0 ${card.status === 'Available' ? 'text-emerald-400' : card.status === 'Reserved' ? 'text-amber-400' : 'text-red-400'}`}>{card.status}</span></div></div>
+                  <div className={viewMode === "compact" ? "hidden" : "px-2.5 sm:px-3.5 pb-2.5 pt-1.5 border-t border-zinc-800/80 flex flex-row items-center justify-between gap-1.5 text-[11px]"}><span className="text-zinc-300 font-medium truncate">{card.profiles?.username || 'Seller'}</span><span className={`font-semibold shrink-0 ${card.status === 'Available' ? 'text-emerald-400' : card.status === 'Reserved' ? 'text-amber-400' : 'text-red-400'}`}>{card.status}</span></div></div>
               );
             })}
           </div></>
