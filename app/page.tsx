@@ -431,13 +431,13 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => toggleFavorite(card.id)}
-                        className="absolute top-2.5 left-2.5 p-2 rounded-full bg-zinc-950/80 border border-zinc-800 text-zinc-300 hover:text-rose-400"
+                        className="absolute top-1.5 left-1.5 p-2 rounded-full bg-zinc-950/80 border border-zinc-800 text-zinc-300 hover:text-rose-400"
                       >
                         <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
                       </button>
 
                       <span
-                        className={`absolute top-2.5 right-2.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        className={`${card.status === "Available" ? "hidden" : ""} absolute top-2 right-2 text-xs font-semibold px-2.5 py-1 rounded-full ${
                           card.status === 'Available'
                             ? 'bg-emerald-500 text-zinc-950'
                             : card.status === 'Reserved'
