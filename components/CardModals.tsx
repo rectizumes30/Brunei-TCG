@@ -1,4 +1,5 @@
 'use client';
+import { getSellerBadges } from '@/lib/sellerBadges';
 import { CardScannerModal } from '@/components/CardScannerModal';
 import { supabase } from '@/lib/supabase';
 import { compressCardImage } from '@/lib/compressImage';
@@ -135,7 +136,7 @@ export function DetailModal({
                 <MapPin className="w-3.5 h-3.5 text-emerald-400" />
                 {card.profiles?.meetup_area || 'Gadong / Kiulap'}
               </span>
-              {card.profiles?.instagram && (
+              {getSellerBadges({ soldCount: 0, hasWhatsapp: Boolean(card.profiles?.whatsapp_number), totalListings: 1 }).map((b) => <span key={b.label} className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>)}{card.profiles?.instagram && (
                 <span className="text-zinc-400">IG: @{card.profiles.instagram}</span>
               )}
             </div>
