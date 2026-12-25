@@ -275,29 +275,7 @@ export default function SellPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div>
-              <span className="block text-sm text-zinc-300 mb-1">Front Photo * <button type="button" onClick={() => setScanTarget('front')} className="ml-1.5 text-[11px] font-semibold text-emerald-400 hover:underline">[Scan / Crop]</button></span>
-              <input
-                type="file"
-                accept="image/*"
-                required
-                onChange={(e) => setFrontFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white"
-              />
-            </div>
-            <div>
-              <span className="block text-sm text-zinc-300 mb-1">Back Photo <button type="button" onClick={() => setScanTarget('back')} className="ml-1 text-[11px] font-semibold text-emerald-400 hover:underline">[Scan / Crop]</button></span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setBackFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white"
-              />
-            </div>
-          </div>
-
-          <button
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"><div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-zinc-200">Front Photo *</span>{frontFile && <span className="text-[11px] font-semibold text-emerald-400">Framed & Ready</span>}</div>{frontFile && <div className="relative w-32 aspect-[5/7] mx-auto rounded-xl overflow-hidden border border-emerald-500/50 bg-zinc-900"><img src={URL.createObjectURL(frontFile)} alt="Front preview" className="w-full h-full object-cover" /></div>}<div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setScanTarget('front')} className="bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs py-2 rounded-xl transition">{frontFile ? "Re-scan / Crop" : "Scan Card"}</button><label className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs py-2 rounded-xl text-center cursor-pointer transition">Upload Photo<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFrontFile(f); setScanTarget('front'); } }} className="hidden" /></label></div></div><div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5"><div className="flex items-center justify-between"><span className="text-xs font-semibold text-zinc-200">Back Photo (Optional)</span>{backFile && <span className="text-[11px] font-semibold text-emerald-400">Framed & Ready</span>}</div>{backFile && <div className="relative w-32 aspect-[5/7] mx-auto rounded-xl overflow-hidden border border-emerald-500/50 bg-zinc-900"><img src={URL.createObjectURL(backFile)} alt="Back preview" className="w-full h-full object-cover" /></div>}<div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setScanTarget('back')} className="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-bold text-xs py-2 rounded-xl transition">{backFile ? "Re-scan / Crop" : "Scan Back"}</button><label className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs py-2 rounded-xl text-center cursor-pointer transition">Upload Photo<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setBackFile(f); setScanTarget('back'); } }} className="hidden" /></label></div></div></div><button
             type="submit"
             disabled={loading}
             className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold py-3 rounded-xl transition disabled:opacity-50 mt-4"
