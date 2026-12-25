@@ -30,6 +30,10 @@ export default function SellPage() {
   const [condition, setCondition] = useState<string>(CARD_CONDITIONS[0]);
   const [priceBnd, setPriceBnd] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [serialNumber, setSerialNumber] = useState('');
+  const [gradingCompany, setGradingCompany] = useState('');
+  const [gradeValue, setGradeValue] = useState('');
+  const [certNumber, setCertNumber] = useState('');
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false); const [scanTarget, setScanTarget] = useState<'front' | 'back' | null>(null);
@@ -108,6 +112,10 @@ export default function SellPage() {
         price_bnd: parseFloat(priceBnd),
         quantity: Math.max(1, Number(quantity) || 1),
         sold_count: 0,
+        serial_number: serialNumber.trim() || null,
+        grading_company: gradingCompany.trim() || null,
+        grade_value: gradeValue.trim() || null,
+        cert_number: certNumber.trim() || null,
         front_img_url: frontImgUrl,
         back_img_url: backImgUrl,
         status: 'Available',
@@ -264,6 +272,55 @@ export default function SellPage() {
                 ))}
               </select>
             </div>
+          <div className="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+            <p className="text-xs font-semibold text-zinc-300">Numbered &amp; Graded Details (Optional)</p>
+            <div>
+              <span className="block text-[11px] text-zinc-400 mb-1">Serial Number (e.g. 07/25, 1/1)</span>
+              <input
+                type="text"
+                value={serialNumber}
+                onChange={(e) => setSerialNumber(e.target.value)}
+                placeholder="e.g. 07/25"
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <span className="block text-[11px] text-zinc-400 mb-1">Grader</span>
+                <select
+                  value={gradingCompany}
+                  onChange={(e) => setGradingCompany(e.target.value)}
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-2 text-sm text-white"
+                >
+                  <option value="">Raw / None</option>
+                  <option value="PSA">PSA</option>
+                  <option value="BGS">BGS</option>
+                  <option value="SGC">SGC</option>
+                  <option value="CGC">CGC</option>
+                </select>
+              </div>
+              <div>
+                <span className="block text-[11px] text-zinc-400 mb-1">Grade</span>
+                <input
+                  type="text"
+                  value={gradeValue}
+                  onChange={(e) => setGradeValue(e.target.value)}
+                  placeholder="e.g. 10"
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <span className="block text-[11px] text-zinc-400 mb-1">Cert #</span>
+                <input
+                  type="text"
+                  value={certNumber}
+                  onChange={(e) => setCertNumber(e.target.value)}
+                  placeholder="84920194"
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-white"
+                />
+              </div>
+            </div>
+          </div>
             <div>
               <span className="block text-sm text-zinc-300 mb-1">Price (BND $) *</span>
               <input
