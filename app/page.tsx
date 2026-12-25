@@ -409,7 +409,7 @@ export default function HomePage() {
             </p>
           </div>
         ) : (
-          <><div className="flex items-center justify-between mb-3"><span className="text-xs font-medium text-zinc-400">{filteredCards.length} listing{filteredCards.length === 1 ? "" : "s"}</span><div className="inline-flex items-center bg-zinc-900 border border-zinc-800 p-1 rounded-xl"><button type="button" onClick={() => setViewMode('comfortable')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'comfortable' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><LayoutGrid className="w-3.5 h-3.5 text-emerald-400" /> Comfortable</button><button type="button" onClick={() => setViewMode('compact')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'compact' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><Grid3X3 className="w-3.5 h-3.5 text-emerald-400" /> Compact</button></div></div><div className={viewMode === 'compact' ? "grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"}>
+          <><div className="flex items-center justify-between mb-3"><span className="text-xs font-medium text-zinc-400">{filteredCards.length} listing{filteredCards.length === 1 ? "" : "s"}</span><div className="inline-flex items-center bg-zinc-900 border border-zinc-800 p-1 rounded-xl"><button type="button" onClick={() => setViewMode('comfortable')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'comfortable' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><LayoutGrid className="w-3.5 h-3.5 text-emerald-400" /> Comfortable</button><button type="button" onClick={() => setViewMode('compact')} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${viewMode === 'compact' ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-zinc-200"}`}><Grid3X3 className="w-3.5 h-3.5 text-emerald-400" /> Compact</button></div></div><div className={viewMode === 'compact' ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-2.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4"}>
             {filteredCards.map((card) => {
               const isOwner = userId === card.seller_id;
               const isFav = favorites.includes(card.id);
@@ -450,7 +450,7 @@ export default function HomePage() {
 
                       <span
                         onClick={() => setViewingCard(card)}
-                        className="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-zinc-950/80 text-xs px-2.5 py-1 rounded-full text-zinc-200 cursor-pointer"
+                        className={`${viewMode === 'compact' ? 'hidden' : 'flex'} absolute bottom-2 left-2 items-center gap-1 bg-zinc-950/80 text-[11px] px-2 py-0.5 rounded-full text-zinc-200 cursor-pointer`}
                       >
                         <Eye className="w-3.5 h-3.5 text-emerald-400" />
                         {card.back_img_url ? 'Front & Back' : 'Inspect'}
@@ -468,10 +468,8 @@ export default function HomePage() {
                       >
                         {card.title}
                       </h2>
-                      <p className="text-xs text-zinc-400">
-                        {card.rarity} • {card.condition}
-                      </p>
-                      <p className="text-lg font-bold text-emerald-400 pt-1">
+                      {viewMode !== 'compact' && <p className="text-[11px] text-zinc-400 truncate">{card.rarity} • {card.condition}</p>}
+                      <p className={viewMode === 'compact' ? 'text-xs font-extrabold text-emerald-400 pt-0.5 truncate' : 'text-sm sm:text-base font-bold text-emerald-400 pt-0.5'}>
                         BND ${Number(card.price_bnd).toFixed(2)}
                       </p>
                     </div>
