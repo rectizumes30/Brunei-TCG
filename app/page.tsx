@@ -36,6 +36,7 @@ import { SellerReview, SellerReviewModal } from '@/components/SellerReviewModal'
 export default function HomePage() {
   const [cards, setCards] = useState<CardItem[]>([]);
   const [reviews, setReviews] = useState<SellerReview[]>([]);
+  const [soldCountsBySeller, setSoldCountsBySeller] = useState<Record<string, number>>({});
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -110,6 +111,8 @@ export default function HomePage() {
       .select('*')
       .order('created_at', { ascending: false });
     if (data) setReviews(data as SellerReview[]);
+    const { data: soldRows } = await supabase.from('cards').select('seller_id').eq('status', 'Sold');
+    if (soldRows) { const counts: Record<string, number> = {}; soldRows.forEach((r: any) => { if (r.seller_id) counts[r.seller_id] = (counts[r.seller_id] || 0) + 1; }); setSoldCountsBySeller(counts); }
   };
 
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
@@ -389,6 +392,7 @@ export default function HomePage() {
         <SellerStrip
           cards={cards}
           reviews={reviews}
+          soldCountsBySeller={soldCountsBySeller}
           selectedSellerId={selectedSeller?.id || null}
           onSelectSeller={setSelectedSeller}
           onOpenReviews={setReviewingSeller}
@@ -489,6 +493,7 @@ export default function HomePage() {
       {viewingCard && (
         <DetailModal
           card={viewingCard}
+            sellerSoldCount={soldCountsBySeller[viewingCard.seller_id] || 0}
           onClose={() => setViewingCard(null)}
           whatsappUrl={generateWhatsAppUrl(viewingCard)}
           onFilterSeller={(id, name) => setSelectedSeller({ id, name })}

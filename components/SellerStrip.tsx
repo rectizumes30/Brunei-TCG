@@ -16,13 +16,14 @@ interface SellerSummary {
 
 export function SellerStrip({
   cards,
-  reviews,
+  reviews, soldCountsBySeller = {},
   selectedSellerId,
   onSelectSeller,
   onOpenReviews,
 }: {
   cards: CardItem[];
   reviews: SellerReview[];
+  soldCountsBySeller?: Record<string, number>;
   selectedSellerId: string | null;
   onSelectSeller: (seller: { id: string; name: string } | null) => void;
   onOpenReviews: (seller: { id: string; name: string }) => void;
@@ -88,7 +89,7 @@ export function SellerStrip({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-xs sm:text-sm text-white truncate">
-                  {seller.name}{(() => { const sRevs = reviews.filter((r: any) => r.seller_id === seller.id); const avg = sRevs.length ? sRevs.reduce((a: number, b: any) => a + Number(b.rating || 0), 0) / sRevs.length : null; const badges = getSellerBadges({ soldCount: seller.soldCount || 0, avgRating: avg, reviewCount: sRevs.length, hasWhatsapp: seller.hasWhatsapp, totalListings: (seller.availableCount || 0) + (seller.soldCount || 0) }); return badges.map((b) => <span key={b.label} className={`ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>); })()}
+                  {seller.name}{(() => { const sRevs = reviews.filter((r: any) => r.seller_id === seller.id); const avg = sRevs.length ? sRevs.reduce((a: number, b: any) => a + Number(b.rating || 0), 0) / sRevs.length : null; const badges = getSellerBadges({ soldCount: soldCountsBySeller[seller.id] ?? seller.soldCount ?? 0, avgRating: avg, reviewCount: sRevs.length, hasWhatsapp: seller.hasWhatsapp, totalListings: (seller.availableCount || 0) + (seller.soldCount || 0) }); return badges.map((b) => <span key={b.label} className={`ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>); })()}
                 </span>
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-950 text-emerald-400 border border-zinc-800 shrink-0">
                   {seller.availableCount} active

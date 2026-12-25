@@ -40,7 +40,7 @@ export function DetailModal({
   onClose,
   whatsappUrl,
   onFilterSeller,
-  inBundle,
+  inBundle, sellerSoldCount = 0,
   onToggleBundle,
 }: {
   card: CardItem;
@@ -48,6 +48,7 @@ export function DetailModal({
   whatsappUrl: string;
   onFilterSeller: (sellerId: string, sellerName: string) => void;
   inBundle: boolean;
+  sellerSoldCount?: number;
   onToggleBundle: (card: CardItem) => void;
 }) {
   const [showBack, setShowBack] = useState(false);
@@ -136,7 +137,7 @@ export function DetailModal({
                 <MapPin className="w-3.5 h-3.5 text-emerald-400" />
                 {card.profiles?.meetup_area || 'Gadong / Kiulap'}
               </span>
-              {getSellerBadges({ soldCount: 0, hasWhatsapp: Boolean(card.profiles?.whatsapp_number), totalListings: 1 }).map((b) => <span key={b.label} className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>)}{card.profiles?.instagram && (
+              {getSellerBadges({ soldCount: sellerSoldCount, hasWhatsapp: Boolean(card.profiles?.whatsapp_number), totalListings: 1 }).map((b) => <span key={b.label} className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>)}{card.profiles?.instagram && (
                 <span className="text-zinc-400">IG: @{card.profiles.instagram}</span>
               )}
             </div>
