@@ -1,5 +1,7 @@
 import { PlatformGuideFooter } from "@/components/PlatformGuideFooter";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+
+export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" };
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
