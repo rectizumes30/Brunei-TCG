@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Brunei Football TCG Marketplace';
+export const alt = 'Brunei Football TCG';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -13,56 +13,42 @@ export default function OpenGraphImage() {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '64px',
-          background: 'linear-gradient(135deg, #09090b 0%, #18181b 55%, #064e3b 100%)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'radial-gradient(circle at center, #065f46 0%, #09090b 72%)',
           color: '#ffffff',
           fontFamily: 'sans-serif',
+          textAlign: 'center',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <div
-            style={{
-              width: 76,
-              height: 76,
-              borderRadius: 20,
-              background: '#052e16',
-              border: '3px solid #10b981',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 40,
-            }}
-          >
-            ⚽
-          </div>
-          <div
-            style={{
-              fontSize: 24,
-              fontWeight: 800,
-              color: '#34d399',
-              background: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.4)',
-              padding: '8px 20px',
-              borderRadius: 999,
-            }}
-          >
-            bnfootycards.vercel.app
+        <div
+          style={{
+            width: 240,
+            height: 240,
+            borderRadius: 56,
+            background: 'linear-gradient(145deg, #064e3b 0%, #09090b 85%)',
+            border: '8px solid #10b981',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 20px 60px rgba(16,185,129,0.35)',
+          }}
+        >
+          <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="12 7 16 10 14.5 15 9.5 15 8 10" fill="#34d399" />
+          </svg>
+          <div style={{ fontSize: 42, fontWeight: 900, color: '#ffffff', letterSpacing: 2, marginTop: 6 }}>
+            BN TCG
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ fontSize: 68, fontWeight: 900, lineHeight: 1.1 }}>
-            Brunei Football TCG
-          </div>
-          <div style={{ fontSize: 32, color: '#a1a1aa', lineHeight: 1.35 }}>
-            Buy, Sell &amp; Trade Football Cards in Brunei — Topps, Panini, Match Attax &amp; More
-          </div>
+        <div style={{ fontSize: 54, fontWeight: 900, marginTop: 28, letterSpacing: -1 }}>
+          Brunei Football TCG
         </div>
-
-        <div style={{ display: 'flex', gap: 18, fontSize: 22, fontWeight: 700, color: '#34d399' }}>
-          <span>• Direct WhatsApp Seller Chat</span>
-          <span>• Local Brunei Meetups &amp; BND Pricing</span>
+        <div style={{ fontSize: 26, color: '#6ee7b7', fontWeight: 700, marginTop: 8 }}>
+          Buy, Sell &amp; Trade Football Cards in Brunei
         </div>
       </div>
     ),

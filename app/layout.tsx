@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://bnfootycards.vercel.app'),
   title: "Brunei Football TCG",
-  description: "Brunei Football TCG",
+  description: "Buy, sell & trade football cards in Brunei — Topps, Panini, Match Attax & local meetups.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
