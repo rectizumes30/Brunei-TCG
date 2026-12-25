@@ -94,7 +94,7 @@ export default function SellPage() {
 
       const { error: insertError } = await supabase.from('cards').insert({
         seller_id: userId,
-        title: title.trim(),
+        title: title.trim() || `${playerName.trim()} — ${brand === 'Other' && customBrand.trim() ? customBrand.trim() : brand} ${setName.trim() || rarity}`.trim(),
         player_name: playerName.trim(),
         brand: brand === 'Other' && customBrand.trim() ? customBrand.trim() : brand,
         set_name: setName.trim() || null,
@@ -141,11 +141,11 @@ export default function SellPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-sm text-zinc-300 mb-1">Card Title *</span>
+              <span className="block text-sm text-zinc-300 mb-1">Card Title (Optional)</span>
               <input
                 type="text"
-                required
-                placeholder="e.g. Lamine Yamal 100 Club"
+                
+                placeholder="Optional — e.g. 100 Club, Refractor (auto-fills if blank)"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"

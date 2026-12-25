@@ -130,7 +130,7 @@ export default function BulkSellPage() {
         if (uploadErr) throw uploadErr;
 
         const { data: urlData } = supabase.storage.from('card-images').getPublicUrl(path);
-        const cleanTitle = row.title.trim();
+        const cleanTitle = row.title.trim() || `${row.playerName.trim()} — ${brand} ${setName.trim() || row.rarity}`.trim();
 
         recordsToInsert.push({
           seller_id: userId,
@@ -309,8 +309,8 @@ export default function BulkSellPage() {
 
                   <input
                     type="text"
-                    required
-                    placeholder="Card Title (e.g. Lamine Yamal RC) *"
+                    
+                    placeholder="Card Title (Optional — auto-fills if blank)"
                     value={row.title}
                     onChange={(e) => updateRow(row.id, 'title', e.target.value)}
                     className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
