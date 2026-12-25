@@ -59,6 +59,7 @@ export default function SellerDashboardPage() {
     setLoading(false);
   };
 
+  const handleMarkOneSold = async (card: any) => { const curQty = Number(card.quantity ?? 1); const nextQty = Math.max(0, curQty - 1); const nextSold = Number(card.sold_count ?? 0) + 1; const nextStatus = nextQty === 0 ? 'Sold' : 'Available'; await supabase.from('cards').update({ quantity: nextQty, sold_count: nextSold, status: nextStatus }).eq('id', card.id); setCards((prev: any[]) => prev.map((c) => c.id === card.id ? { ...c, quantity: nextQty, sold_count: nextSold, status: nextStatus } : c)); };
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
     await supabase.from('cards').update({ status: newStatus }).eq('id', cardId);
     setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, status: newStatus } : c)));
@@ -258,9 +259,9 @@ export default function SellerDashboardPage() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
-                  <select
+                  <span className="text-[11px] text-zinc-400">{card.quantity ?? 1} left{Number(card.sold_count || 0) > 0 ? ` (${card.sold_count} sold)` : ""}</span><span className="text-[11px] text-zinc-400">{card.quantity ?? 1} left{Number(card.sold_count || 0) > 0 ? ` (${card.sold_count} sold)` : ""}</span><select
                     value={card.status}
-                    onChange={(e) =>
+            onChange={(e) =>
                       handleStatusChange(
                         card.id,
                         e.target.value as 'Available' | 'Reserved' | 'Sold'

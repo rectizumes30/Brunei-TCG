@@ -1,4 +1,5 @@
 'use client';
+'<div className="mt-2 flex items-center gap-2"><span className="text-xs text-zinc-400">Copies Available:</span><input type="number" min="1" max="99" value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value || 1)))} className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>use client';
 import { CardScannerModal } from '@/components/CardScannerModal';
 import { compressCardImage } from '@/lib/compressImage';
 
@@ -28,6 +29,7 @@ export default function SellPage() {
   const [rarity, setRarity] = useState<string>(CARD_RARITIES[0]);
   const [condition, setCondition] = useState<string>(CARD_CONDITIONS[0]);
   const [priceBnd, setPriceBnd] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false); const [scanTarget, setScanTarget] = useState<'front' | 'back' | null>(null);
@@ -104,6 +106,8 @@ export default function SellPage() {
         rarity,
         condition,
         price_bnd: parseFloat(priceBnd),
+        quantity: Math.max(1, Number(quantity) || 1),
+        sold_count: 0,
         front_img_url: frontImgUrl,
         back_img_url: backImgUrl,
         status: 'Available',

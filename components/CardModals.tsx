@@ -1,4 +1,4 @@
-'use client';
+'<div className="mt-2 flex items-center gap-2"><span className="text-xs text-zinc-400">Copies Available:</span><input type="number" min="0" max="99" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>use client';
 import { getSellerBadges } from '@/lib/sellerBadges';
 import { CardScannerModal } from '@/components/CardScannerModal';
 import { supabase } from '@/lib/supabase';
@@ -26,6 +26,8 @@ export interface CardItem { is_pinned?: boolean;
   front_img_url: string;
   back_img_url: string | null;
   status: 'Available' | 'Reserved' | 'Sold';
+  quantity?: number;
+  sold_count?: number;
   profiles: {
     username: string;
     whatsapp_number: string;

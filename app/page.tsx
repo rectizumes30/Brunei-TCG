@@ -111,8 +111,8 @@ export default function HomePage() {
       .select('*')
       .order('created_at', { ascending: false });
     if (data) setReviews(data as SellerReview[]);
-    const { data: soldRows } = await supabase.from('cards').select('seller_id').eq('status', 'Sold');
-    if (soldRows) { const counts: Record<string, number> = {}; soldRows.forEach((r: any) => { if (r.seller_id) counts[r.seller_id] = (counts[r.seller_id] || 0) + 1; }); setSoldCountsBySeller(counts); }
+    const { data: soldRows } = await supabase.from('cards').select('seller_id, sold_count, status');
+    if (soldRows) { const counts: Record<string, number> = {}; soldRows.forEach((r: any) => { if (!r.seller_id) return; const sc = Number(r.sold_count || 0); counts[r.seller_id] = (counts[r.seller_id] || 0) + (sc > 0 ? sc : (r.status === 'Sold' ? 1 : 0)); }); setSoldCountsBySeller(counts); }
   };
 
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
