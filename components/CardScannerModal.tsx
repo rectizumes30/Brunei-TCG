@@ -10,9 +10,9 @@ interface CardScannerModalProps {
 }
 
 export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = null, onConfirm, onClose }: CardScannerModalProps) {
-  const [mode, setMode] = useState<'scan' | 'crop'>(initialFile ? 'crop' : 'scan');
+  const [mode, setMode] = useState<'scan' | 'review' | 'crop'>(initialFile ? 'crop' : 'scan');
   const [camError, setCamError] = useState<string | null>(null);
-  const [imgSrc, setImgSrc] = useState<string | null>(null);
+  const [imgSrc, setImgSrc] = useState<string | null>(null); const [capturedFile, setCapturedFile] = useState<File | null>(null);
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -69,8 +69,7 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
     ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, 1000, 1400);
     canvas.toBlob((blob) => {
       if (!blob) return;
-      onConfirm(new File([blob], `scanned-card-${Date.now()}.jpg`, { type: 'image/jpeg' }));
-      onClose();
+      const f = new File([blob], `scanned-card-${Date.now()}.jpg`, { type: 'image/jpeg' }); setCapturedFile(f); setImgSrc(URL.createObjectURL(f)); setZoom(1); setRotation(0); setOffset({ x: 0, y: 0 }); setMode('review');
     }, 'image/jpeg', 0.9);
   };
 
@@ -179,11 +178,35 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
             </div>
             {!camError && <button type="button" onClick={handleCapture} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Camera className="w-4 h-4" /> Snap Card</button>}
           </div>
+        ) : mode === 'review' && imgSrc ? (
+          <div className="space-y-3">
+            <p className="text-[11px] text-zinc-400 text-center">Happy with this shot, or want to adjust the crop?</p>
+            <div className="relative w-[260px] h-[364px] mx-auto bg-zinc-950 rounded-2xl overflow-hidden border-2 border-emerald-400">
+              <img src={imgSrc} alt="Captured card preview" className="w-full h-full object-cover" />
+            </div>
+            <button type="button" onClick={() => { if (capturedFile) { onConfirm(capturedFile); onClose(); } }} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Check className="w-4 h-4" /> Use This Photo</button>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setMode('crop')} className="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-semibold py-2.5 rounded-xl text-xs transition">Adjust Crop</button>
+              <button type="button" onClick={() => setMode('scan')} className="bg-zinc-950 border border-zinc-800 hover:text-white text-zinc-300 font-semibold py-2.5 rounded-xl text-xs transition">Retake Photo</button>
+            </div>
+          </div>
         ) : (
           <div className="space-y-3">
             {!imgSrc ? (
               <label className="flex flex-col items-center justify-center w-[280px] h-[392px] mx-auto border-2 border-dashed border-zinc-700 hover:border-emerald-500 rounded-2xl cursor-pointer text-zinc-400 text-xs p-4 text-center"><Upload className="w-6 h-6 text-emerald-400 mb-2" />Tap to choose a card photo<input type="file" accept="image/*" onChange={(e) => handleFilePick(e.target.files?.[0])} className="hidden" /></label>
-            ) : (
+            ) : mode === 'review' && imgSrc ? (
+          <div className="space-y-3">
+            <p className="text-[11px] text-zinc-400 text-center">Happy with this shot, or want to adjust the crop?</p>
+            <div className="relative w-[260px] h-[364px] mx-auto bg-zinc-950 rounded-2xl overflow-hidden border-2 border-emerald-400">
+              <img src={imgSrc} alt="Captured card preview" className="w-full h-full object-cover" />
+            </div>
+            <button type="button" onClick={() => { if (capturedFile) { onConfirm(capturedFile); onClose(); } }} className="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition"><Check className="w-4 h-4" /> Use This Photo</button>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setMode('crop')} className="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 font-semibold py-2.5 rounded-xl text-xs transition">Adjust Crop</button>
+              <button type="button" onClick={() => setMode('scan')} className="bg-zinc-950 border border-zinc-800 hover:text-white text-zinc-300 font-semibold py-2.5 rounded-xl text-xs transition">Retake Photo</button>
+            </div>
+          </div>
+        ) : (
               <>
                 <p className="text-[11px] text-zinc-400 text-center">Pinch to zoom & drag card to fill the <span className="text-emerald-400 font-semibold">5:7 frame</span></p>
                 <div onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} className="relative w-[280px] h-[392px] mx-auto bg-zinc-950 rounded-2xl overflow-hidden border-2 border-emerald-400 touch-none cursor-grab active:cursor-grabbing select-none">
