@@ -47,6 +47,7 @@ export default function HomePage() {
   const [selectedLeague, setSelectedLeague] = useState('All');
   const [selectedTeam, setSelectedTeam] = useState('All');
   const [selectedSeller, setSelectedSeller] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => { const sid = new URLSearchParams(window.location.search).get('seller'); if (!sid || !cards.length) return; const match = cards.find((c) => c.seller_id === sid); if (match) setSelectedSeller({ id: sid, name: match.profiles?.username || 'Seller Shop' }); }, [cards]);
   const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
 
   const [showFilters, setShowFilters] = useState(false); const [viewMode, setViewMode] = useState<'comfortable' | 'compact'>('comfortable'); const [visibleCount, setVisibleCount] = useState(24);

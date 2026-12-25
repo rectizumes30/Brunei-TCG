@@ -59,6 +59,7 @@ export default function SellerDashboardPage() {
     setLoading(false);
   };
 
+  const handleShareShop = async () => { if (!userId) return; const url = `${window.location.origin}/?seller=${userId}`; const text = `Check out ${shopName || 'my shop'} on Brunei Football TCG!`; if (navigator.share) { try { await navigator.share({ title: shopName || 'Brunei Football TCG Shop', text, url }); return; } catch {} } await navigator.clipboard.writeText(`${text} ${url}`); setCopiedShop(true); setTimeout(() => setCopiedShop(false), 2500); };
   const handleMarkOneSold = async (card: any) => { const curQty = Number(card.quantity ?? 1); const nextQty = Math.max(0, curQty - 1); const nextSold = Number(card.sold_count ?? 0) + 1; const nextStatus = nextQty === 0 ? 'Sold' : 'Available'; await supabase.from('cards').update({ quantity: nextQty, sold_count: nextSold, status: nextStatus }).eq('id', card.id); setCards((prev: any[]) => prev.map((c) => c.id === card.id ? { ...c, quantity: nextQty, sold_count: nextSold, status: nextStatus } : c)); };
   const handleStatusChange = async (cardId: string, newStatus: 'Available' | 'Reserved' | 'Sold') => {
     await supabase.from('cards').update({ status: newStatus }).eq('id', cardId);
@@ -143,6 +144,7 @@ export default function SellerDashboardPage() {
               <Layers className="w-4 h-4 text-emerald-400" />
               Bulk
             </Link>
+            <button type="button" onClick={handleShareShop} className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 hover:border-emerald-500/50 text-zinc-200 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-full transition"><Share2 className="w-4 h-4 text-emerald-400" /> {copiedShop ? 'Link Copied!' : 'Share Shop'}</button>
             <Link
               href="/sell"
               className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition"
