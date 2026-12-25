@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  icons: { icon: '/icon?v=5', apple: '/apple-icon?v=5' },
+  icons: { icon: '/icon.png?v=6', apple: '/icon.png?v=6' },
   metadataBase: new URL('https://bnfootycards.vercel.app'),
   title: "Brunei Football TCG",
   description: "Buy, sell & trade football cards in Brunei — Topps, Panini, Match Attax & local meetups.",
