@@ -14,8 +14,8 @@ export default function Icon() {
           alignItems: 'center',
           justifyContent: 'center',
           background: '#10b981',
-          borderRadius: 16,
-          padding: 5,
+          borderRadius: 999,
+          padding: 4,
         }}
       >
         <div
@@ -25,15 +25,17 @@ export default function Icon() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: '#09090b',
-            borderRadius: 12,
-            color: '#34d399',
-            fontSize: 28,
-            fontWeight: 900,
-            letterSpacing: -1,
+            background: '#ffffff',
+            borderRadius: 999,
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
-          BN
+          <div style={{ width: 22, height: 22, background: '#09090b', borderRadius: 5, transform: 'rotate(18deg)' }} />
+          <div style={{ position: 'absolute', top: -8, left: 20, width: 18, height: 18, background: '#09090b', borderRadius: 4, transform: 'rotate(45deg)' }} />
+          <div style={{ position: 'absolute', bottom: -8, left: 20, width: 18, height: 18, background: '#09090b', borderRadius: 4, transform: 'rotate(45deg)' }} />
+          <div style={{ position: 'absolute', left: -8, top: 20, width: 18, height: 18, background: '#09090b', borderRadius: 4, transform: 'rotate(45deg)' }} />
+          <div style={{ position: 'absolute', right: -8, top: 20, width: 18, height: 18, background: '#09090b', borderRadius: 4, transform: 'rotate(45deg)' }} />
         </div>
       </div>
     ),
