@@ -3,7 +3,7 @@ export const CARD_BRANDS = ['Topps', 'Panini', 'Futera', 'Leaf', 'Upper Deck', '
 export const CARD_RARITIES = [
   'Base',
   'Insert / Foil / Holo',
-  'Numbered (/99, /50, etc.)',
+  'Numbered',
   'Autograph / Patch',
   'Graded (PSA / BGS / SGC)',
 ] as const;
