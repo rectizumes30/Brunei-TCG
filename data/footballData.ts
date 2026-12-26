@@ -28,47 +28,22 @@ export const BRUNEI_MEETUP_AREAS = [
 
 
 export const CLUB_LEAGUES: Record<string, string[]> = {
-  'Premier League': [
-    'Arsenal', 'Aston Villa', 'Bournemouth', 'Brentford', 'Brighton & Hove Albion',
-    'Chelsea', 'Crystal Palace', 'Everton', 'Fulham', 'Ipswich Town', 'Liverpool',
-    'Manchester City', 'Manchester United', 'Newcastle United', 'Nottingham Forest',
-    'Southampton', 'Tottenham Hotspur', 'West Ham United', 'Wolverhampton Wanderers',
-  ],
-  'EFL Championship': ['Burnley', 'Coventry City', 'Hull City', 'Leeds United'],
-  'La Liga': [
-    'Athletic Bilbao', 'Atlético Madrid', 'Barcelona', 'Real Betis',
-    'Real Madrid', 'Real Sociedad', 'Villarreal',
-  ],
-  'Serie A': [
-    'AC Milan', 'Atalanta B.C.', 'Bologna FC', 'Fiorentina', 'Inter Milan',
-    'Juventus', 'Lazio', 'Napoli', 'Roma',
-  ],
-  'Bundesliga': [
-    'Bayer Leverkusen', 'Bayern Munich', 'Borussia Dortmund', 'Eintracht Frankfurt',
-    'RB Leipzig', 'VfB Stuttgart', 'VfL Wolfsburg',
-  ],
-  'Ligue 1': ['AS Monaco', 'Marseille', 'Olympique Lyonnais', 'Paris Saint-Germain'],
-  'Eredivisie': ['AFC Ajax', 'Feyenoord', 'PSV Eindhoven'],
-  'Primeira Liga': ['Benfica', 'FC Porto', 'Sporting CP'],
-  'Süper Lig': ['Fenerbahçe', 'Galatasaray'],
-  'Scottish Premiership': ['Celtic FC', 'Rangers FC'],
-  'Austrian Bundesliga': ['FC Salzburg'],
-  'Primera División (Argentina)': ['River Plate'],
+  "Premier League": ["Arsenal", "Aston Villa", "Bournemouth", "Brentford", "Brighton & Hove Albion", "Burnley", "Chelsea", "Crystal Palace", "Everton", "Fulham", "Leeds United", "Liverpool", "Manchester City", "Manchester United", "Newcastle United", "Nottingham Forest", "Sunderland", "Tottenham Hotspur", "West Ham United", "Wolverhampton Wanderers"],
+  "La Liga": ["Alaves", "Athletic Bilbao", "Atletico Madrid", "Barcelona", "Celta Vigo", "Elche", "Espanyol", "Getafe", "Girona", "Las Palmas", "Leganes", "Mallorca", "Osasuna", "Rayo Vallecano", "Real Betis", "Real Madrid", "Real Oviedo", "Real Sociedad", "Sevilla", "Valencia", "Valladolid", "Villarreal"],
+  "Serie A": ["AC Milan", "Atalanta", "Bologna", "Cagliari", "Como", "Cremonese", "Empoli", "Fiorentina", "Genoa", "Hellas Verona", "Inter Milan", "Juventus", "Lazio", "Lecce", "Monza", "Napoli", "Parma", "Pisa", "Roma", "Sassuolo", "Torino", "Udinese"],
+  "Bundesliga": ["Augsburg", "Bayer Leverkusen", "Bayern Munich", "Bochum", "Borussia Dortmund", "Borussia Monchengladbach", "Eintracht Frankfurt", "FC Koln", "Freiburg", "Hamburger SV", "Heidenheim", "Hoffenheim", "Mainz 05", "RB Leipzig", "St. Pauli", "Stuttgart", "Union Berlin", "Werder Bremen", "Wolfsburg"],
+  "Ligue 1": ["Angers", "Auxerre", "Brest", "Le Havre", "Lens", "Lille", "Lorient", "Lyon", "Marseille", "Metz", "Monaco", "Nantes", "Nice", "Paris FC", "Paris Saint-Germain", "Rennes", "Strasbourg", "Toulouse"],
+  "EFL Championship": ["Birmingham City", "Blackburn Rovers", "Bristol City", "Cardiff City", "Coventry City", "Derby County", "Hull City", "Ipswich Town", "Leicester City", "Luton Town", "Middlesbrough", "Millwall", "Norwich City", "Plymouth Argyle", "Portsmouth", "Preston North End", "Queens Park Rangers", "Sheffield United", "Sheffield Wednesday", "Southampton", "Stoke City", "Swansea City", "Watford", "West Bromwich Albion", "Wrexham"],
+  "Eredivisie": ["AFC Ajax", "AZ Alkmaar", "FC Groningen", "FC Twente", "FC Utrecht", "Feyenoord", "Go Ahead Eagles", "Heerenveen", "NEC Nijmegen", "PSV Eindhoven", "Sparta Rotterdam", "Willem II"],
+  "Primeira Liga": ["Benfica", "Boavista", "Braga", "Estoril", "Famalicao", "FC Porto", "Gil Vicente", "Moreirense", "Rio Ave", "Santa Clara", "Sporting CP", "Vitoria Guimaraes"],
+  "Scottish Premiership": ["Aberdeen", "Celtic FC", "Dundee", "Dundee United", "Hearts", "Hibernian", "Kilmarnock", "Motherwell", "Rangers FC", "Ross County", "St. Johnstone", "St. Mirren"],
+  "Saudi Pro League": ["Al-Ahli", "Al-Ettifaq", "Al-Hilal", "Al-Ittihad", "Al-Nassr", "Al-Qadsiah", "Al-Shabab", "Al-Taawoun"],
+  "MLS": ["Atlanta United", "Austin FC", "Charlotte FC", "Chicago Fire", "FC Cincinnati", "Columbus Crew", "DC United", "FC Dallas", "Houston Dynamo", "Inter Miami CF", "LA Galaxy", "LAFC", "Minnesota United", "New England Revolution", "New York City FC", "New York Red Bulls", "Orlando City", "Philadelphia Union", "Portland Timbers", "Real Salt Lake", "San Diego FC", "Seattle Sounders", "Sporting Kansas City", "St. Louis City SC", "Toronto FC", "Vancouver Whitecaps"],
+  "J1 League": ["Cerezo Osaka", "FC Tokyo", "Gamba Osaka", "Kashima Antlers", "Kashiwa Reysol", "Kawasaki Frontale", "Machida Zelvia", "Nagoya Grampus", "Sanfrecce Hiroshima", "Urawa Red Diamonds", "Vissel Kobe", "Yokohama F. Marinos"],
+  "Brunei Super League": ["Brunei DPMM FC", "Indera SC", "Kasuka FC", "KB FC", "Kota Ranger FC", "MS ABDB", "MS PPDB", "Panchor Murai FC", "Rimba Star FC", "Wijaya FC"],
+  "Other / Lower Division": []
 };
-
-export const INTERNATIONAL_CONFEDS: Record<string, string[]> = {
-  UEFA: [
-    'Austria', 'Belgium', 'Croatia', 'Denmark', 'France', 'Germany',
-    'Netherlands', 'Portugal', 'Scotland', 'Spain', 'Sweden', 'Switzerland', 'Turkey',
-  ],
-  CAF: [
-    'Algeria', 'Cabo Verde', 'Egypt', 'Ghana', 'Ivory Coast',
-    'Morocco', 'South Africa', 'Tunisia',
-  ],
-  CONMEBOL: ['Argentina', 'Brazil', 'Colombia', 'Ecuador', 'Paraguay'],
-  CONCACAF: ['Canada', 'Curaçao', 'Haiti', 'Jamaica', 'Mexico', 'Panama', 'USA'],
-  AFC: ['Japan', 'Jordan', 'Saudi Arabia', 'South Korea', 'Uzbekistan'],
-};
+export const ALL_CLUB_TEAMS: string[] = Array.from(new Set(Object.values(CLUB_LEAGUES).flat())).sort((a, b) => a.localeCompare(b));
 export const INTERNATIONAL_TEAMS: Record<string, string[]> = {
   UEFA: [
     'Albania', 'Andorra', 'Armenia', 'Austria', 'Azerbaijan', 'Belarus', 'Belgium',
@@ -132,3 +107,4 @@ export function getConfederationForCountry(country: string): string {
   }
   return 'International';
 }
+export const INTERNATIONAL_CONFEDS = INTERNATIONAL_TEAMS;
