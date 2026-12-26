@@ -23,6 +23,10 @@ interface BulkRow {
   playerName: string; brand: string; customBrand?: string; setName: string; condition: string;
   teamName: string;
   rarity: string;
+  serial_number?: string;
+  grading_company?: string;
+  grade_value?: string;
+  cert_number?: string;
   priceBnd: string;
 }
 
@@ -356,6 +360,21 @@ export default function BulkSellPage() {
                       className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
                     />
                   </div>
+                {row.rarity === "Numbered" && (
+                  <input type="text" placeholder="Serial Number (e.g. 07/25, 1/1)" value={row.serial_number || ""} onChange={(e) => updateRow(row.id, "serial_number", e.target.value)} className="w-full bg-zinc-950 border border-amber-500/40 rounded-lg px-2.5 py-2 text-xs text-white" />
+                )}
+                {row.rarity === "Graded" && (
+                  <div className="grid grid-cols-3 gap-1.5 bg-zinc-950/80 border border-sky-500/30 rounded-lg p-2">
+                    <select value={row.grading_company || "PSA"} onChange={(e) => updateRow(row.id, "grading_company", e.target.value)} className="bg-zinc-900 border border-zinc-800 rounded-md px-1.5 py-1.5 text-xs text-white">
+                      <option value="PSA">PSA</option>
+                      <option value="BGS">BGS</option>
+                      <option value="SGC">SGC</option>
+                      <option value="CGC">CGC</option>
+                    </select>
+                    <input type="text" placeholder="Grade (10)" value={row.grade_value || ""} onChange={(e) => updateRow(row.id, "grade_value", e.target.value)} className="bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1.5 text-xs text-white" />
+                    <input type="text" placeholder="Cert #" value={row.cert_number || ""} onChange={(e) => updateRow(row.id, "cert_number", e.target.value)} className="bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1.5 text-xs text-white" />
+                  </div>
+                )}
                 </div>
               </div>
             ))}

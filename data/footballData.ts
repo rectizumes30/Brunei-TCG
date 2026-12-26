@@ -5,7 +5,7 @@ export const CARD_RARITIES = [
   'Insert / Foil / Holo',
   'Numbered',
   'Autograph / Patch',
-  'Graded (PSA / BGS / SGC)',
+  'Graded',
 ] as const;
 
 export const CARD_CONDITIONS = ['Mint / Pack Fresh', 'Near Mint', 'Lightly Played', 'Played'] as const;
