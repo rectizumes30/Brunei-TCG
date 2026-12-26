@@ -287,13 +287,13 @@ export default function BulkSellPage() {
             {rows.map((row, index) => (
               <div
                 key={row.id}
-                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex gap-3 items-start"
+                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-start"
               >
                 <img
                   onClick={() => setZoomedImg(row.preview)} title="Tap to enlarge" style={{ cursor: "zoom-in" }} src={row.preview}
                   alt={`Card ${index + 1}`}
                   className="w-20 h-28 object-cover rounded-lg bg-zinc-950 shrink-0 border border-zinc-800"
-                /><button type="button" onClick={() => setCropRowId(row.id)} className="mt-1 w-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-semibold text-[10px] py-1 rounded-lg">Scan / Crop</button>
+                /><button type="button" onClick={() => setCropRowId(row.id)} className="mt-1.5 w-20 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-semibold text-[10px] py-1 rounded-lg">Scan / Crop</button>
 
                 <div className="w-full min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="sm:col-span-2 flex items-center justify-between gap-2">
