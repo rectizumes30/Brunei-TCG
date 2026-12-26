@@ -152,6 +152,42 @@ export default function SellPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('Club');
+                const firstLeague = Object.keys(CLUB_LEAGUES)[0] || '';
+                setLeagueOrConfed(firstLeague);
+                setTeamName((CLUB_LEAGUES[firstLeague] || [])[0] || '');
+              }}
+              className={`py-2.5 px-4 rounded-xl text-sm font-semibold border transition ${
+                category === 'Club'
+                  ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
+              }`}
+            >
+              Club Team
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('International');
+                setCountryQuery('');
+                setTeamName('');
+                setLeagueOrConfed('International');
+                setShowCountryList(true);
+              }}
+              className={`py-2.5 px-4 rounded-xl text-sm font-semibold border transition ${
+                category === 'International'
+                  ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
+              }`}
+            >
+              International Team
+            </button>
+          </div>
+
           {category === 'Club' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
