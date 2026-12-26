@@ -1,4 +1,5 @@
 'use client';
+'<div className="mt-2 flex items-center gap-2"><span className="text-xs text-zinc-400">Copies Available:</span><input type="number" min="1" max="99" value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value || 1)))} className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm text-white" /></div>use client';
 import { CardScannerModal } from '@/components/CardScannerModal';
 import { compressCardImage } from '@/lib/compressImage';
 
@@ -13,7 +14,10 @@ import {
   CARD_CONDITIONS,
   CLUB_LEAGUES,
   INTERNATIONAL_CONFEDS,
-  ALL_CLUB_TEAMS, ALL_NATIONAL_TEAMS, getConfederationForCountry } from '@/data/footballData';
+  ALL_CLUB_TEAMS,
+  ALL_NATIONAL_TEAMS,
+  getConfederationForCountry,
+} from '@/data/footballData';
 
 export default function SellPage() {
   const router = useRouter();
@@ -153,60 +157,79 @@ export default function SellPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setCategory('Club');
-                const firstLeague = Object.keys(CLUB_LEAGUES)[0] || '';
-                setLeagueOrConfed(firstLeague);
-                setTeamName((CLUB_LEAGUES[firstLeague] || [])[0] || '');
-              }}
-              className={`py-2.5 px-4 rounded-xl text-sm font-semibold border transition ${
-                category === 'Club'
-                  ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
-                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-              }`}
-            >
-              Club Team
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCategory('International');
-                setCountryQuery('');
-                setTeamName('');
-                setLeagueOrConfed('International');
-                setShowCountryList(true);
-              }}
-              className={`py-2.5 px-4 rounded-xl text-sm font-semibold border transition ${
-                category === 'International'
-                  ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
-                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700'
-              }`}
-            >
-              International Team
-            </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Card Title (Optional)</span>
+              <input
+                type="text"
+                
+                placeholder="Optional — e.g. 100 Club, Refractor (auto-fills if blank)"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Player Name *</span>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Lamine Yamal"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
           </div>
 
-          {category === 'Club' ? (
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Brand *</span>
+              <select
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              >
+                {CARD_BRANDS.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>{brand === 'Other' && (<input type="text" placeholder="Custom brand (optional — defaults to Other)" value={customBrand} onChange={(e) => setCustomBrand(e.target.value)} className="w-full mt-2 bg-zinc-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs" />)}
+            </div>
+            <div>
+              <span className="block text-sm text-zinc-300 mb-1">Set / Season</span>
+              <input
+                type="text"
+                placeholder="e.g. Match Attax 26/27"
+                value={setName}
+                onChange={(e) => setSetName(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            {(['Club', 'International'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                  category === cat
+                    ? 'bg-emerald-500 text-zinc-950 border-emerald-500'
+                    : 'bg-zinc-950 text-zinc-300 border-zinc-800'
+                }`}
+              >
+                {cat} Team
+              </button>
+            ))}
+          </div>
+
+          {category === "Club" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="block text-sm text-zinc-300 mb-1">League *</span>
-                <select
-                  value={leagueOrConfed}
-                  onChange={(e) => {
-                    const nextGroup = e.target.value;
-                    setLeagueOrConfed(nextGroup);
-                    const nextList = CLUB_LEAGUES[nextGroup] || [];
-                    setTeamName('');
-                    setShowClubList(true);
-                  }}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white"
-                >
-                  {Object.keys(CLUB_LEAGUES).map((group) => (
-                    <option key={group} value={group}>{group}</option>
-                  ))}
+                <select value={leagueOrConfed} onChange={(e) => { const g = e.target.value; setLeagueOrConfed(g); setTeamName(""); setShowClubList(true); }} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                  {Object.keys(CLUB_LEAGUES).map((group) => (<option key={group} value={group}>{group}</option>))}
                 </select>
               </div>
               <div className="relative">
@@ -218,37 +241,11 @@ export default function SellPage() {
           ) : (
             <div className="relative">
               <span className="block text-sm text-zinc-300 mb-1">Country / National Team *</span>
-              <input
-                type="text"
-                value={countryQuery || teamName}
-                onFocus={() => setShowCountryList(true)}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setCountryQuery(val);
-                  setTeamName(val);
-                  setLeagueOrConfed(getConfederationForCountry(val));
-                  setShowCountryList(true);
-                }}
-                placeholder="Type country name (e.g. Brazil, Argentina, Brunei...)"
-                required
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-              />
+              <input type="text" value={countryQuery || teamName} onFocus={() => setShowCountryList(true)} onChange={(e) => { const v = e.target.value; setCountryQuery(v); setTeamName(v); setLeagueOrConfed(getConfederationForCountry(v)); setShowCountryList(true); }} placeholder="Type country name (e.g. Brazil, Argentina, Brunei...)" required className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
               {showCountryList && (
                 <div className="mt-1.5 max-h-48 overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-xl divide-y divide-zinc-800/80 shadow-xl">
-                  {ALL_NATIONAL_TEAMS.filter((c) =>
-                    c.toLowerCase().includes((countryQuery || '').trim().toLowerCase())
-                  ).map((country) => (
-                    <button
-                      key={country}
-                      type="button"
-                      onClick={() => {
-                        setCountryQuery(country);
-                        setTeamName(country);
-                        setLeagueOrConfed(getConfederationForCountry(country));
-                        setShowCountryList(false);
-                      }}
-                      className="w-full text-left px-3.5 py-2 text-sm text-zinc-200 hover:bg-emerald-500/15 hover:text-emerald-300 flex items-center justify-between"
-                    >
+                  {ALL_NATIONAL_TEAMS.filter((c) => c.toLowerCase().includes((countryQuery || "").trim().toLowerCase())).map((country) => (
+                    <button key={country} type="button" onClick={() => { setCountryQuery(country); setTeamName(country); setLeagueOrConfed(getConfederationForCountry(country)); setShowCountryList(false); }} className="w-full text-left px-3.5 py-2 text-sm text-zinc-200 hover:bg-emerald-500/15 hover:text-emerald-300 flex items-center justify-between">
                       <span>{country}</span>
                       <span className="text-[11px] text-zinc-500">{getConfederationForCountry(country)}</span>
                     </button>
