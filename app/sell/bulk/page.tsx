@@ -295,7 +295,7 @@ export default function BulkSellPage() {
                   className="w-20 h-28 object-cover rounded-lg bg-zinc-950 shrink-0 border border-zinc-800"
                 /><button type="button" onClick={() => setCropRowId(row.id)} className="mt-1 w-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 font-semibold text-[10px] py-1 rounded-lg">Scan / Crop</button>
 
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="w-full min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="sm:col-span-2 flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-zinc-400">Card #{index + 1}</span>
                     <button
