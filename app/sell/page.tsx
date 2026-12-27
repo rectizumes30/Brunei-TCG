@@ -232,11 +232,7 @@ export default function SellPage() {
                   {Object.keys(CLUB_LEAGUES).map((group) => (<option key={group} value={group}>{group}</option>))}
                 </select>
               </div>
-              <div className="relative">
-                <span className="block text-sm text-zinc-300 mb-1">Team * (Type or Pick)</span>
-                <input type="text" value={teamName} onFocus={() => setShowClubList(true)} onChange={(e) => { setTeamName(e.target.value); setShowClubList(true); }} placeholder={leagueOrConfed === "Other / Lower Division" ? "Type any club name..." : `Type or pick ${leagueOrConfed} club...`} required className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-                {showClubList && (() => { const pool = (CLUB_LEAGUES[leagueOrConfed] && CLUB_LEAGUES[leagueOrConfed].length > 0) ? CLUB_LEAGUES[leagueOrConfed] : ALL_CLUB_TEAMS; const matches = pool.filter((t) => t.toLowerCase().includes(teamName.trim().toLowerCase())); return matches.length > 0 ? (<div className="mt-1.5 max-h-48 overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-xl divide-y divide-zinc-800/80 shadow-xl">{matches.map((team) => (<button key={team} type="button" onClick={() => { setTeamName(team); setShowClubList(false); }} className="w-full text-left px-3.5 py-2 text-sm text-zinc-200 hover:bg-emerald-500/15 hover:text-emerald-300">{team}</button>))}</div>) : null; })()}
-              </div>
+              <div className="relative"><span className="block text-sm text-zinc-300 mb-1">Club / Team *</span><input type="text" value={teamName} onChange={(e) => setTeamName(e.target.value)} placeholder={leagueOrConfed === 'Other / Lower Division' ? 'Type any club name...' : `Type ${leagueOrConfed} club (e.g. Hull City)...`} required className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
             </div>
           ) : (
             <div className="relative">

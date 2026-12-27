@@ -251,15 +251,7 @@ export default function BulkSellPage() {
 
             <div>
               <span className="block text-xs text-zinc-400 mb-1">Default Team</span>
-              <select
-                value={defaultTeam}
-                onChange={(e) => setDefaultTeam(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-              >
-                {teamOptions.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
+              <input type="text" value={defaultTeam} onChange={(e) => setDefaultTeam(e.target.value)} placeholder="Type club or country (e.g. Hull City, Brazil)..." className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
             </div>
           </div>
 
@@ -329,15 +321,7 @@ export default function BulkSellPage() {
                     className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
                   /><select value={row.brand} onChange={(e) => updateRow(row.id, 'brand', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_BRANDS.map((b) => (<option key={b} value={b}>{b}</option>))}</select>{row.brand === 'Other' && (<input type="text" placeholder="Type brand (or leave as Other)" value={row.customBrand || ''} onChange={(e) => updateRow(row.id, 'customBrand', e.target.value)} className="bg-zinc-950 border border-emerald-500/40 rounded-lg px-2.5 py-2 text-xs" />)}<input type="text" placeholder="Set (e.g. Chrome 24/25)" value={row.setName} onChange={(e) => updateRow(row.id, 'setName', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs" /><select value={row.condition} onChange={(e) => updateRow(row.id, 'condition', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_CONDITIONS.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
 
-                  <select
-                    value={row.teamName}
-                    onChange={(e) => updateRow(row.id, 'teamName', e.target.value)}
-                    className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-                  >
-                    {teamOptions.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
+                  <input type="text" value={row.teamName} onChange={(e) => updateRow(row.id, 'teamName', e.target.value)} placeholder="Type club or country..." required className="bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
 
                   <div className="grid grid-cols-2 gap-2">
                     <select
