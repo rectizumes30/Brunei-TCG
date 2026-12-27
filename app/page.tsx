@@ -174,7 +174,7 @@ export default function HomePage() {
         card.player_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         card.team_name.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesBrand = selectedBrand === 'All' || card.brand === selectedBrand;
-      const matchesRarity = selectedRarity === 'All' || card.rarity === selectedRarity;
+      const matchesRarity = selectedRarity === 'All' || (selectedRarity === 'Numbered' ? (Boolean(card.rarity?.startsWith('Numbered')) || Boolean(card.serial_number)) : selectedRarity === 'Graded' ? (Boolean(card.rarity?.startsWith('Graded')) || Boolean(card.grading_company)) : card.rarity === selectedRarity);
       const matchesCat = selectedCategory === 'All' || card.category === selectedCategory;
       const matchesLeague = selectedLeague === 'All' || card.league_or_confed === selectedLeague;
       const matchesTeam = selectedTeam === 'All' || card.team_name === selectedTeam;
