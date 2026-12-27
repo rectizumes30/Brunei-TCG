@@ -252,7 +252,8 @@ export default function BulkSellPage() {
 
             <div>
               <span className="block text-xs text-zinc-400 mb-1">Default Team</span>
-              <input type="text" value={defaultTeam} onChange={(e) => setDefaultTeam(e.target.value)} placeholder="Type club or country (e.g. Hull City, Brazil)..." className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
+              <input type="text" value={defaultTeam} onFocus={() => setActiveTeamRow('default')} onBlur={() => setTimeout(() => setActiveTeamRow(null), 180)} onChange={(e) => { setDefaultTeam(e.target.value); setActiveTeamRow('default'); }} placeholder="Type club or country (e.g. Hull City, Brazil)..." className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
+                {activeTeamRow === 'default' && defaultTeam.trim().length > 0 && (() => { const pool = category === 'Club' ? ALL_CLUB_TEAMS : ALL_NATIONAL_TEAMS; const matches = pool.filter((t) => t.toLowerCase().includes(defaultTeam.trim().toLowerCase()) && t.toLowerCase() !== defaultTeam.trim().toLowerCase()).slice(0, 6); return matches.length > 0 ? (<div className="mt-1 max-h-36 overflow-y-auto bg-zinc-950 border border-zinc-700 rounded-lg divide-y divide-zinc-800 shadow-xl">{matches.map((t) => (<button key={t} type="button" onMouseDown={() => { setDefaultTeam(t); setActiveTeamRow(null); }} className="w-full text-left px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-emerald-500/20 hover:text-emerald-300">{t}</button>))}</div>) : null; })()}
             </div>
           </div>
 
