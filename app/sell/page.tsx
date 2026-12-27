@@ -232,7 +232,7 @@ export default function SellPage() {
                   {Object.keys(CLUB_LEAGUES).map((group) => (<option key={group} value={group}>{group}</option>))}
                 </select>
               </div>
-              <div className="relative"><span className="block text-sm text-zinc-300 mb-1">Club / Team *</span><input type="text" value={teamName} onChange={(e) => setTeamName(e.target.value)} placeholder={leagueOrConfed === 'Other / Lower Division' ? 'Type any club name...' : `Type ${leagueOrConfed} club (e.g. Hull City)...`} required className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /></div>
+              <div className="relative"><span className="block text-sm text-zinc-300 mb-1">Club / Team *</span><input type="text" value={teamName} onChange={(e) => setTeamName(e.target.value)} list="club-suggestions" placeholder={leagueOrConfed === 'Other / Lower Division' ? 'Type any club name...' : `Type ${leagueOrConfed} club (e.g. Hull City)...`} required className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" /><datalist id="club-suggestions">{((CLUB_LEAGUES[leagueOrConfed] && CLUB_LEAGUES[leagueOrConfed].length > 0) ? CLUB_LEAGUES[leagueOrConfed] : ALL_CLUB_TEAMS).map((t) => (<option key={t} value={t} />))}</datalist></div>
             </div>
           ) : (
             <div className="relative">

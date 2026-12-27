@@ -11,7 +11,7 @@ import {
   CARD_BRANDS,
   CARD_RARITIES,
   CARD_CONDITIONS,
-  CLUB_LEAGUES,
+  CLUB_LEAGUES, ALL_CLUB_TEAMS, ALL_NATIONAL_TEAMS,
   INTERNATIONAL_CONFEDS,
 } from '@/data/footballData';
 
@@ -251,7 +251,7 @@ export default function BulkSellPage() {
 
             <div>
               <span className="block text-xs text-zinc-400 mb-1">Default Team</span>
-              <input type="text" value={defaultTeam} onChange={(e) => setDefaultTeam(e.target.value)} placeholder="Type club or country (e.g. Hull City, Brazil)..." className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
+              <input type="text" value={defaultTeam} onChange={(e) => setDefaultTeam(e.target.value)} list="bulk-team-suggestions" placeholder="Type club or country (e.g. Hull City, Brazil)..." className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
             </div>
           </div>
 
@@ -322,7 +322,7 @@ export default function BulkSellPage() {
                     className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
                   /><select value={row.brand} onChange={(e) => updateRow(row.id, 'brand', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_BRANDS.map((b) => (<option key={b} value={b}>{b}</option>))}</select>{row.brand === 'Other' && (<input type="text" placeholder="Type brand (or leave as Other)" value={row.customBrand || ''} onChange={(e) => updateRow(row.id, 'customBrand', e.target.value)} className="bg-zinc-950 border border-emerald-500/40 rounded-lg px-2.5 py-2 text-xs" />)}<input type="text" placeholder="Set (e.g. Chrome 24/25)" value={row.setName} onChange={(e) => updateRow(row.id, 'setName', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs" /><select value={row.condition} onChange={(e) => updateRow(row.id, 'condition', e.target.value)} className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-2 text-xs">{CARD_CONDITIONS.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
 
-                  <input type="text" value={row.teamName} onChange={(e) => updateRow(row.id, 'teamName', e.target.value)} placeholder="Type club or country..." required className="bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
+                  <input type="text" value={row.teamName} onChange={(e) => updateRow(row.id, 'teamName', e.target.value)} list="bulk-team-suggestions" placeholder="Type club or country..." required className="bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white outline-none" />
 
                   <div className="grid grid-cols-2 gap-2">
                     <select
@@ -373,7 +373,7 @@ export default function BulkSellPage() {
             >
               {uploading ? progress : `Publish All ${rows.length} Cards`}
             </button>
-          {cropRowId && (() => { const r = rows.find((x) => x.id === cropRowId); return r ? <CardScannerModal isSlab={r.rarity === 'Graded'} title="Frame Card Photo" initialFile={r.file} onConfirm={(f) => setRows((prev) => prev.map((x) => x.id === r.id ? { ...x, file: f, preview: URL.createObjectURL(f) } : x))} onClose={() => setCropRowId(null)} /> : null; })()}</form>
+          {cropRowId && (() => { const r = rows.find((x) => x.id === cropRowId); return r ? <CardScannerModal isSlab={r.rarity === 'Graded'} title="Frame Card Photo" initialFile={r.file} onConfirm={(f) => setRows((prev) => prev.map((x) => x.id === r.id ? { ...x, file: f, preview: URL.createObjectURL(f) } : x))} onClose={() => setCropRowId(null)} /> : null; })()}<datalist id="bulk-team-suggestions">{(category === 'Club' ? ((CLUB_LEAGUES[leagueOrConfed] && CLUB_LEAGUES[leagueOrConfed].length > 0) ? CLUB_LEAGUES[leagueOrConfed] : ALL_CLUB_TEAMS) : ALL_NATIONAL_TEAMS).map((t) => (<option key={t} value={t} />))}</datalist></form>
         )}
       </div>{zoomedImg && (<div onClick={() => setZoomedImg(null)} className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 cursor-zoom-out"><img src={zoomedImg} alt="Card preview" className="max-h-[82vh] max-w-full rounded-2xl border border-zinc-700 object-contain" /><span className="mt-3 text-xs text-zinc-400">Tap anywhere to close</span></div>)}</div>);
 }
