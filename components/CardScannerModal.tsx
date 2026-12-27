@@ -56,10 +56,29 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
   }, [mode]);
 
   useEffect(() => {
-    if (mode === 'scan' && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-      videoRef.current.play().catch(() => {});
-    }
+    if (mode !== 'scan') return;
+    let active = true;
+    const restartCamera = async () => {
+      const tracks = streamRef.current?.getVideoTracks() || [];
+      const isLive = tracks.length > 0 && tracks.some((t) => t.readyState === 'live' && !t.muted);
+      if (isLive && videoRef.current && streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+        videoRef.current.play().catch(() => {});
+        return;
+      }
+      tracks.forEach((t) => t.stop());
+      try {
+        const fresh = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (!active) { fresh.getTracks().forEach((t) => t.stop()); return; }
+        streamRef.current = fresh;
+        if (videoRef.current) {
+          videoRef.current.srcObject = fresh;
+          videoRef.current.play().catch(() => {});
+        }
+      } catch {}
+    };
+    restartCamera();
+    return () => { active = false; };
   }, [mode]);
 
   const handleCapture = () => {
