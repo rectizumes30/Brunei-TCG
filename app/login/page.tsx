@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [whatsapp, setWhatsapp] = useState('673');
   const [bank, setBank] = useState<string>(BRUNEI_BANKS[0]);
   const [rememberMe, setRememberMe] = useState(true);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

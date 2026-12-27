@@ -14,6 +14,21 @@ export function SellerSettingsModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const handleChangePassword = async () => {
+    setPwMsg(null);
+    if (newPassword.length < 6) { setPwMsg({ type: 'err', text: 'Password must be at least 6 characters.' }); return; }
+    if (newPassword !== confirmPassword) { setPwMsg({ type: 'err', text: 'Passwords do not match.' }); return; }
+    setPwSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setPwSaving(false);
+    if (error) { setPwMsg({ type: 'err', text: error.message }); } else { setNewPassword(''); setConfirmPassword(''); setPwMsg({ type: 'ok', text: 'Password updated successfully!' }); }
+  };
   const [username, setUsername] = useState('');
   const [whatsapp, setWhatsapp] = useState('673');
   const [bank, setBank] = useState<string>(BRUNEI_BANKS[0]);
@@ -187,6 +202,16 @@ export function SellerSettingsModal({
             >
               {saving ? 'Saving...' : 'Save Shop Settings'}
             </button>
+          <div className="mt-5 pt-5 border-t border-zinc-800 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">Change Password</h3>
+                <button type="button" onClick={() => setShowPw(!showPw)} className="text-xs text-emerald-400 hover:underline">{showPw ? 'Hide' : 'Show'}</button>
+              </div>
+              <input type={showPw ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password (min 6 chars)" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <input type={showPw ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              {pwMsg && <p className={pwMsg.type === 'ok' ? 'text-xs text-emerald-400' : 'text-xs text-red-400'}>{pwMsg.text}</p>}
+              <button type="button" disabled={pwSaving} onClick={handleChangePassword} className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-xs sm:text-sm transition disabled:opacity-50">{pwSaving ? 'Updating Password...' : 'Update Password'}</button>
+            </div>
           </form>
         )}
       </div>
