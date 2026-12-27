@@ -346,7 +346,7 @@ export default function BulkSellPage() {
                       className="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs sm:text-sm"
                     />
                   </div>
-                <div className="flex items-center gap-2"><span className="text-[11px] text-zinc-400 shrink-0">Copies:</span><input type="number" min="1" step="1" placeholder="1" value={row.quantity || "1"} onChange={(e) => updateRow(row.id, "quantity", e.target.value)} className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
+                <div className="flex items-center gap-2"><span className="text-[11px] text-zinc-400 shrink-0">Copies:</span><input type="number" min="1" step="1" placeholder="1" value={row.quantity ?? "1"} onChange={(e) => updateRow(row.id, "quantity", e.target.value)} className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
                 {row.rarity === "Numbered" && (
                   <input type="text" placeholder="Serial Number (e.g. 07/25, 1/1)" value={row.serial_number || ""} onChange={(e) => updateRow(row.id, "serial_number", e.target.value)} className="w-full bg-zinc-950 border border-amber-500/40 rounded-lg px-2.5 py-2 text-xs text-white" />
                 )}
