@@ -3,13 +3,15 @@ import { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, RotateCw, Check, X, ZoomIn } from 'lucide-react';
 
 interface CardScannerModalProps {
+  isSlab?: boolean;
   title?: string;
   initialFile?: File | null;
   onConfirm: (croppedFile: File) => void;
   onClose: () => void;
 }
 
-export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = null, onConfirm, onClose }: CardScannerModalProps) {
+export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = null, onConfirm, onClose, isSlab = false }: CardScannerModalProps) {
+  const [frameType, setFrameType] = useState<'raw' | 'slab'>(isSlab ? 'slab' : 'raw');
   const [mode, setMode] = useState<'scan' | 'review' | 'crop'>(initialFile ? 'crop' : 'scan');
   const [camError, setCamError] = useState<string | null>(null);
   const [imgSrc, setImgSrc] = useState<string | null>(null); const [capturedFile, setCapturedFile] = useState<File | null>(null);
@@ -123,10 +125,10 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
   const handleSaveCrop = () => {
     const img = imgRef.current;
     if (!img || !img.naturalWidth) return;
-    const outW = 1000;
-    const outH = 1400;
-    const frameW = 280;
-    const frameH = 392;
+    const outW = frameType === 'slab' ? 900 : 1000;
+    const outH = frameType === 'slab' ? 1500 : 1400;
+    const frameW = frameType === 'slab' ? 252 : 280;
+    const frameH = frameType === 'slab' ? 420 : 392;
     const scaleFactor = outW / frameW;
     const canvas = document.createElement('canvas');
     canvas.width = outW;
@@ -157,6 +159,7 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
           <button type="button" onClick={onClose} className="text-zinc-400 hover:text-white p-1"><X className="w-5 h-5" /></button>
         </div>
 
+        <div className="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800"><button type="button" onClick={() => setFrameType('raw')} className={`py-1.5 rounded-lg text-[11px] font-semibold transition ${frameType === 'raw' ? 'bg-zinc-800 text-emerald-400 border border-emerald-500/40' : 'text-zinc-400 hover:text-white'}`}>Raw Card (5:7)</button><button type="button" onClick={() => setFrameType('slab')} className={`py-1.5 rounded-lg text-[11px] font-semibold transition ${frameType === 'slab' ? 'bg-zinc-800 text-sky-400 border border-sky-500/40' : 'text-zinc-400 hover:text-white'}`}>Graded Slab (3:5)</button></div>
         <div className="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
           <button type="button" onClick={() => setMode('scan')} className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition ${mode === 'scan' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}`}><Camera className="w-3.5 h-3.5" /> Live Camera</button>
           <label className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${mode === 'crop' ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}`}><Upload className="w-3.5 h-3.5" /> {imgSrc ? 'Frame Photo' : 'Upload Photo'}<input type="file" accept="image/*" onChange={(e) => handleFilePick(e.target.files?.[0])} className="hidden" /></label>

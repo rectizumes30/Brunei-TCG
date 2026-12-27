@@ -351,7 +351,7 @@ export default function SellPage() {
           >
             {loading ? 'Compressing & Uploading...' : 'Publish Card Listing'}
           </button>
-        </form>{scanTarget && <CardScannerModal title={scanTarget === 'front' ? 'Scan / Crop Front Card' : 'Scan / Crop Back Card'} initialFile={scanTarget === 'front' ? frontFile : backFile} onConfirm={(f) => { if (scanTarget === 'front') { setFrontFile(f); } else { setBackFile(f); } }} onClose={() => setScanTarget(null)} />}
+        </form>{scanTarget && <CardScannerModal isSlab={rarity === 'Graded' || Boolean(gradingCompany)} title={scanTarget === 'front' ? 'Scan / Crop Front Card' : 'Scan / Crop Back Card'} initialFile={scanTarget === 'front' ? frontFile : backFile} onConfirm={(f) => { if (scanTarget === 'front') { setFrontFile(f); } else { setBackFile(f); } }} onClose={() => setScanTarget(null)} />}
       </div>
     </div>
   );
