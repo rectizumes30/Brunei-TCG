@@ -55,17 +55,25 @@ export function CardScannerModal({ title = 'Scan or Frame Card', initialFile = n
     };
   }, [mode]);
 
+  useEffect(() => {
+    if (mode === 'scan' && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [mode]);
+
   const handleCapture = () => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     let cw = vw * 0.72;
-    let ch = cw / (5 / 7);
-    if (ch > vh * 0.84) { ch = vh * 0.84; cw = ch * (5 / 7); }
+    const ratio = frameType === 'slab' ? (3 / 5) : (5 / 7);
+    let ch = cw / ratio;
+    if (ch > vh * 0.84) { ch = vh * 0.84; cw = ch * ratio; }
     const canvas = document.createElement('canvas');
-    canvas.width = 1000;
-    canvas.height = 1400;
+    canvas.width = frameType === 'slab' ? 900 : 1000;
+    canvas.height = frameType === 'slab' ? 1500 : 1400;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, 1000, 1400);
