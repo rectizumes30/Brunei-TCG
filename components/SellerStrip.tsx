@@ -1,6 +1,7 @@
 'use client';
 import { getSellerBadges } from '@/lib/sellerBadges';
 
+import { useState } from 'react';
 import { Store, Star } from 'lucide-react';
 import { CardItem } from './CardModals';
 import { SellerReview } from './SellerReviewModal';
@@ -46,6 +47,7 @@ export function SellerStrip({
   }, {});
 
   const sellers = Object.values(sellerMap).sort((a, b) => b.availableCount - a.availableCount);
+  const [showAllShops, setShowAllShops] = useState(false);
   if (sellers.length === 0) return null;
 
   return (
@@ -64,10 +66,16 @@ export function SellerStrip({
             Show All Shops
           </button>
         )}
+        {!selectedSellerId && sellers.length > 4 && (
+          <button type="button" onClick={() => setShowAllShops(!showAllShops)} className="text-xs font-semibold text-emerald-400 hover:underline">
+            {showAllShops ? 'Show Top 4' : `Show all ${sellers.length}`}
+          </button>
+        )}
       </div>
 
-      <div className="flex gap-2.5 overflow-x-auto pb-1">
-        {sellers.map((seller) => {
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        {(selectedSellerId || showAllShops ? sellers : sellers.slice(0, 4)).map((seller) => {
+          const thumbs = cards.filter((c) => c.seller_id === seller.id && c.status !== 'Sold' && c.front_img_url).slice(0, 3);
           const isSelected = selectedSellerId === seller.id;
           const sReviews = reviews.filter((r) => r.seller_id === seller.id);
           const avg =
