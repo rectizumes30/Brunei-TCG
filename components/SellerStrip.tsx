@@ -89,13 +89,19 @@ export function SellerStrip({
               onClick={() =>
                 onSelectSeller(isSelected ? null : { id: seller.id, name: seller.name })
               }
-              className={`shrink-0 cursor-pointer text-left px-3.5 py-2.5 rounded-xl border transition max-w-[250px] ${
+              className={`cursor-pointer text-left p-3 rounded-2xl border transition flex flex-col justify-between ${
                 isSelected
                   ? 'bg-emerald-500/15 border-emerald-500'
                   : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-xs shrink-0">
+                {seller.name.slice(0, 2).toUpperCase()}
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-white leading-snug break-words">{seller.name}</p>
+            </div>
+            <div className="flex items-center flex-wrap gap-1.5 mt-2">
                 <span className="font-bold text-xs sm:text-sm text-white truncate">
                   {seller.name}{(() => { const sRevs = reviews.filter((r: any) => r.seller_id === seller.id); const avg = sRevs.length ? sRevs.reduce((a: number, b: any) => a + Number(b.rating || 0), 0) / sRevs.length : null; const badges = getSellerBadges({ soldCount: soldCountsBySeller[seller.id] ?? seller.soldCount ?? 0, avgRating: avg, reviewCount: sRevs.length, hasWhatsapp: seller.hasWhatsapp, totalListings: (seller.availableCount || 0) + (seller.soldCount || 0) }); return badges.map((b) => <span key={b.label} className={`ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>); })()}
                 </span>
