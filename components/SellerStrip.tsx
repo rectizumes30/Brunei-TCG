@@ -75,7 +75,7 @@ export function SellerStrip({
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
         {(selectedSellerId || showAllShops ? sellers : sellers.slice(0, 4)).map((seller) => {
-          const thumbs = cards.filter((c) => c.seller_id === seller.id && c.status !== 'Sold' && c.front_img_url).slice(0, 3);
+          
           const isSelected = selectedSellerId === seller.id;
           const sReviews = reviews.filter((r) => r.seller_id === seller.id);
           const avg =
@@ -99,7 +99,7 @@ export function SellerStrip({
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-xs shrink-0">
                 {seller.name.slice(0, 2).toUpperCase()}
               </div>
-              <p className="text-xs sm:text-sm font-bold text-white leading-snug break-words">{seller.name}</p>
+              <p className="text-xs sm:text-sm font-bold text-white truncate min-w-0 flex-1">{seller.name}</p>
             </div>
             <div className="flex items-center flex-wrap gap-1.5 mt-2">
                 <span className="font-bold text-xs sm:text-sm text-white truncate">
@@ -109,7 +109,7 @@ export function SellerStrip({
                   {seller.availableCount} active
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 mt-1">
+              <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-800/80">
                 
                 <button
                   type="button"
