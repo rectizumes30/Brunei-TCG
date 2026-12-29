@@ -1,7 +1,6 @@
 'use client';
 import { getSellerBadges } from '@/lib/sellerBadges';
 
-import { useState } from 'react';
 import { Store, Star } from 'lucide-react';
 import { CardItem } from './CardModals';
 import { SellerReview } from './SellerReviewModal';
@@ -47,7 +46,6 @@ export function SellerStrip({
   }, {});
 
   const sellers = Object.values(sellerMap).sort((a, b) => b.availableCount - a.availableCount);
-  const [showAllShops, setShowAllShops] = useState(false);
   if (sellers.length === 0) return null;
 
   return (
@@ -66,16 +64,10 @@ export function SellerStrip({
             Show All Shops
           </button>
         )}
-        {!selectedSellerId && sellers.length > 4 && (
-          <button type="button" onClick={() => setShowAllShops(!showAllShops)} className="text-xs font-semibold text-emerald-400 hover:underline">
-            {showAllShops ? 'Show Top 4' : `Show all ${sellers.length}`}
-          </button>
-        )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-        {(selectedSellerId || showAllShops ? sellers : sellers.slice(0, 4)).map((seller) => {
-          
+      <div className="flex gap-2.5 overflow-x-auto pb-1">
+        {sellers.map((seller) => {
           const isSelected = selectedSellerId === seller.id;
           const sReviews = reviews.filter((r) => r.seller_id === seller.id);
           const avg =
@@ -89,19 +81,13 @@ export function SellerStrip({
               onClick={() =>
                 onSelectSeller(isSelected ? null : { id: seller.id, name: seller.name })
               }
-              className={`cursor-pointer text-left p-3 rounded-2xl border transition flex flex-col justify-between ${
+              className={`shrink-0 cursor-pointer text-left px-3.5 py-2.5 rounded-xl border transition max-w-[250px] ${
                 isSelected
                   ? 'bg-emerald-500/15 border-emerald-500'
                   : 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-xs shrink-0">
-                {seller.name.slice(0, 2).toUpperCase()}
-              </div>
-              <p className="text-xs sm:text-sm font-bold text-white truncate min-w-0 flex-1">{seller.name}</p>
-            </div>
-            <div className="flex items-center flex-wrap gap-1.5 mt-2">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-xs sm:text-sm text-white truncate">
                   {seller.name}{(() => { const sRevs = reviews.filter((r: any) => r.seller_id === seller.id); const avg = sRevs.length ? sRevs.reduce((a: number, b: any) => a + Number(b.rating || 0), 0) / sRevs.length : null; const badges = getSellerBadges({ soldCount: soldCountsBySeller[seller.id] ?? seller.soldCount ?? 0, avgRating: avg, reviewCount: sRevs.length, hasWhatsapp: seller.hasWhatsapp, totalListings: (seller.availableCount || 0) + (seller.soldCount || 0) }); return badges.map((b) => <span key={b.label} className={`ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${b.color}`}>{b.label}</span>); })()}
                 </span>
@@ -109,7 +95,7 @@ export function SellerStrip({
                   {seller.availableCount} active
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-800/80">
+              <div className="flex items-center justify-between gap-2 mt-1">
                 
                 <button
                   type="button"
