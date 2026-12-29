@@ -58,6 +58,8 @@ export function DetailModal({
   onToggleBundle: (card: CardItem) => void;
 }) {
   const [showBack, setShowBack] = useState(false);
+  const [showOffer, setShowOffer] = useState(false);
+  const [offerAmount, setOfferAmount] = useState('');
   const [copied, setCopied] = useState(false);
   const handleShare = async () => {
     const shareUrl = window.location.origin + "/?card=" + card.id;
@@ -149,7 +151,7 @@ export function DetailModal({
             </div>
           </div>
 
-          {card.status !== 'Sold' && (
+          {card.status !== 'Sold' && (<>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -174,6 +176,26 @@ export function DetailModal({
                 Buy Now
               </a>
             </div>
+            <div className="mt-2.5">
+              {!showOffer ? (
+                <button type="button" onClick={() => setShowOffer(true)} className="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-emerald-500/50 text-zinc-200 transition">
+                  Make a Custom Offer (BND)
+                </button>
+              ) : (
+                <div className="rounded-xl bg-zinc-950 border border-zinc-800 p-2.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-zinc-400">Your Offer (BND)</span>
+                    <button type="button" onClick={() => setShowOffer(false)} className="text-[11px] text-zinc-500 hover:text-zinc-300">Cancel</button>
+                  </div>
+                  <div className="flex gap-2">
+                    <input type="number" min="1" step="any" value={offerAmount} onChange={(e) => setOfferAmount(e.target.value)} placeholder="Enter BND amount" className="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500" />
+                    <a href={Number(offerAmount) > 0 ? `${whatsappUrl.split('?')[0]}?text=${encodeURIComponent(`Hi ${card.profiles?.username || 'there'}! I would like to make an offer of BND ${Number(offerAmount).toFixed(2)} for your ${card.player_name} (${card.brand} - ${card.team_name}) listed at BND ${Number(card.price_bnd).toFixed(2)} on Brunei Football TCG. Let me know if that works!`)}` : '#'} target={Number(offerAmount) > 0 ? '_blank' : undefined} rel="noopener noreferrer" onClick={(e) => { if (!(Number(offerAmount) > 0)) e.preventDefault(); }} className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center justify-center transition ${Number(offerAmount) > 0 ? 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950' : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'}`}>
+                      Send Offer
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div></>
           )}
         </div>
       </div>
