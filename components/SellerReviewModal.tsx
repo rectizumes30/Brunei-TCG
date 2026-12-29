@@ -57,10 +57,10 @@ export function SellerReviewModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser || currentUser.id === sellerId || !reviewerName.trim()) return;
-    if (sellerReviews.some((r) => r.reviewer_name.toLowerCase() === reviewerName.trim().toLowerCase())) return;
+    const existingReview = sellerReviews.find((r) => r.reviewer_name.toLowerCase() === reviewerName.trim().toLowerCase());
     setSubmitting(true);
 
-    const { error } = await supabase.from('seller_reviews').insert({
+    const { error } = existingReview ? await supabase.from('seller_reviews').update({ rating, verified_purchase: verifiedPurchase, comment: comment.trim() || null }).eq('id', existingReview.id) : await supabase.from('seller_reviews').insert({
       seller_id: sellerId,
       reviewer_name: reviewerName.trim(),
       rating,
@@ -98,7 +98,7 @@ export function SellerReviewModal({
             onSubmit={handleSubmit}
             className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-3"
           >
-            <p className="text-xs font-semibold text-emerald-400">Rate Your Experience</p>
+            <p className="text-xs font-semibold text-emerald-400">{sellerReviews.some((r) => r.reviewer_name.toLowerCase() === currentUser?.name.toLowerCase()) ? 'Update Your Existing Review' : 'Rate Your Experience'}</p>
 
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
