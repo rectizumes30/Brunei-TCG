@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { X, Star, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -32,6 +33,20 @@ export function SellerReviewModal({
   const [verifiedPurchase, setVerifiedPurchase] = useState(true);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{ id: string; email?: string; name: string } | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data?.user;
+      if (u) {
+        const display = (u.user_metadata?.shop_name || u.user_metadata?.full_name || u.email?.split('@')[0] || 'Collector').trim();
+        setCurrentUser({ id: u.id, email: u.email, name: display });
+        setReviewerName(display);
+      }
+      setAuthChecked(true);
+    });
+  }, []);
 
   const sellerReviews = reviews.filter((r) => r.seller_id === sellerId);
   const avgRating =
@@ -41,7 +56,8 @@ export function SellerReviewModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewerName.trim()) return;
+    if (!currentUser || currentUser.id === sellerId || !reviewerName.trim()) return;
+    if (sellerReviews.some((r) => r.reviewer_name.toLowerCase() === reviewerName.trim().toLowerCase())) return;
     setSubmitting(true);
 
     const { error } = await supabase.from('seller_reviews').insert({
@@ -138,7 +154,7 @@ export function SellerReviewModal({
             >
               {submitting ? 'Submitting...' : 'Submit Seller Rating'}
             </button>
-          </form>
+          <p className="text-[11px] text-zinc-500">Rate communication, card condition & meetup/postage reliability — not listing prices.</p></form>
 
           <div className="space-y-2.5">
             {sellerReviews.map((rev) => (
